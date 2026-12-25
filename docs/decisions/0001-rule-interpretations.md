@@ -1,0 +1,13 @@
+# 0001: Where the PRD was silent or inconsistent
+
+1. **`AWAITING_APPROVAL -> ESCALATED` added.** Section 7.1 requires `ESCALATE` when the world moved
+   before a send; the case is then awaiting approval and section 8 had no such row.
+2. **Underbilled invoices get `ESCALATE`** (a person reviews; nothing is disputed). The same applies
+   when overcharges and undercharges net to 1.00 USD or less.
+3. **BOL freight class is derived from density** (BOL weight and dimensions).
+4. **The POD is required only when an accessorial is billed.** The BOL is always required.
+5. **A supported fee billed above the contracted amount** is `UNSUPPORTED_ACCESSORIAL` for the excess.
+6. **Same carrier and PRO, different charges, no correction reference** is not a duplicate; `ESCALATE`.
+7. **Invoice lines that do not add up to the total**, or no single agreement version or lane rate:
+   `ESCALATE`.
+8. **The 1.00 USD tolerance applies per finding**, not only to the total.
