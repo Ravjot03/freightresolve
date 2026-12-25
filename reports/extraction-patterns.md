@@ -6,8 +6,8 @@ Date 2026-12-25, seed 42, development split, 137 documents, text from Docling wi
 
 | Documents | Correct | Fields |
 | --- | --- | --- |
-| clean | 677 | 677 |
-| scanned | 248 | 248 |
+| clean | 697 | 697 |
+| scanned | 228 | 228 |
 
 Deliberately unreadable documents flagged for review: 1 of 1. Readable documents wrongly flagged: 0.
 

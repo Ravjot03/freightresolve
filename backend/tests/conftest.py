@@ -10,7 +10,7 @@ from app.db.base import make_engine
 def _offline(monkeypatch):
     """Tests never call a real model, whatever .env says."""
     monkeypatch.setenv("LLM_MODE", "fake")
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "")  # overrides a real key in .env
     monkeypatch.delenv("LANGSMITH_API_KEY", raising=False)
 
 
