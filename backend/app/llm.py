@@ -15,6 +15,7 @@ from app.config import ROOT, Settings
 PRICES = {
     "claude-haiku-5-5": (Decimal("0.10"), Decimal("0.50")),  # prompts up to 100K tokens
     "claude-sonnet-5-6": (Decimal("2.00"), Decimal("10.00")),
+    "claude-sonnet-5-5": (Decimal("2.00"), Decimal("10.00")),  # refusal fallback
 }
 LEDGER = ROOT / "var" / "spend.jsonl"  # one ledger across every database
 
@@ -87,23 +88,30 @@ class Models:
         cost_of(request["model"], 0, 0)  # fail before spending
         started = time.monotonic()
         try:
-            response = self.client.messages.create(**request)
+            # Refusal fallbacks are served by the beta endpoint.
+            api = self.client.beta.messages if "fallbacks" in request else self.client.messages
+            response = api.create(**request)
         except anthropic.APIError as error:
             raise ModelUnavailable(f"{type(error).__name__}: {error}") from error
-        usage = response.usage
-        tokens_in = (
-            usage.input_tokens
-            + (getattr(usage, "cache_creation_input_tokens", 0) or 0)
-            + (getattr(usage, "cache_read_input_tokens", 0) or 0)
+        # After a fallback, `iterations` lists every attempt that was billed.
+        attempts = getattr(response.usage, "iterations", None) or [response.usage]
+        tokens_in = sum(
+            a.input_tokens
+            + (getattr(a, "cache_creation_input_tokens", 0) or 0)
+            + (getattr(a, "cache_read_input_tokens", 0) or 0)
+            for a in attempts
         )
+        tokens_out = sum(a.output_tokens for a in attempts)
+        served = getattr(response, "model", None)
+        model = served if served in PRICES else request["model"]
         self.meter.add(
             Call(
                 case_id=case_id,
                 node=node,
-                model=request["model"],
+                model=model,
                 input_tokens=tokens_in,
-                output_tokens=usage.output_tokens,
-                cost_usd=cost_of(request["model"], tokens_in, usage.output_tokens),
+                output_tokens=tokens_out,
+                cost_usd=cost_of(model, tokens_in, tokens_out),
                 latency_ms=int((time.monotonic() - started) * 1000),
             )
         )

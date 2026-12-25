@@ -14,13 +14,14 @@ from sqlalchemy.orm import Session
 
 from app.agent import store
 from app.agent.brain import Brain, FakeBrain
-from app.agent.graph import Deps, build_graph
-from app.agent.outbox import Outbox
+from app.agent.graph import Deps, SendBusy, build_graph
+from app.agent.outbox import Outbox, approval_for
 from app.clock import Clock
 from app.db import models as db
 from app.db.base import make_engine
 from app.domain.lifecycle import ESCALATE_AFTER_DAYS, Status
 from app.extraction.ingest import Extractor, Ingestor, pattern_extractor
+from app.faults import fault_point
 from app.sim.carrier import CarrierSimulator
 
 
@@ -37,19 +38,31 @@ class Runtime:
         *,
         brain: Brain | None = None,
         extractor: Extractor = pattern_extractor,
+        outbox_class: type[Outbox] = Outbox,
+        calls: list | None = None,
     ):
         work_dir.mkdir(parents=True, exist_ok=True)
+        # Model calls wait here until no case transaction is open (SQLite has one writer).
+        self.calls = calls if calls is not None else []
         self.engine = make_engine(database_url)
         self.clock = Clock(self.engine)
         self.carrier = carrier
         self.ingestor = Ingestor(work_dir / "uploads", extractor)
-        self.outbox = Outbox(self.engine, carrier, self.clock)
+        self.outbox = outbox_class(self.engine, carrier, self.clock)
         self._checkpoints = sqlite3.connect(work_dir / "checkpoints.db", check_same_thread=False)
         self.graph = build_graph(
             Deps(self.engine, self.clock, brain or FakeBrain(), self.ingestor, self.outbox),
             SqliteSaver(self._checkpoints),
         )
         self._locks: defaultdict[str, threading.RLock] = defaultdict(threading.RLock)
+
+    def flush_calls(self) -> None:
+        if not self.calls:
+            return
+        with Session(self.engine) as session, session.begin():
+            while self.calls:
+                call = self.calls.pop(0)
+                session.add(db.ModelCall(**call.__dict__, at=self.clock.now()))
 
     def close(self) -> None:
         self._checkpoints.close()
@@ -72,17 +85,47 @@ class Runtime:
         with self._locks[case_id]:
             config = self._config(case_id)
             snapshot = self.graph.get_state(config)
-            if not snapshot.values:
-                self.graph.invoke({"case_id": case_id}, config, durability="sync")
-            elif snapshot.next and self.waiting_for(case_id) is None:
-                self.graph.invoke(None, config, durability="sync")
+            try:
+                if not snapshot.values:
+                    self.graph.invoke({"case_id": case_id}, config, durability="sync")
+                    return
+                waiting = self.waiting_for(case_id)
+                if waiting is None and snapshot.next:
+                    self.graph.invoke(None, config, durability="sync")
+                elif waiting and waiting["type"] == "approval":
+                    # Approved, but the process died before the graph was told.
+                    if self._approved(waiting["message_id"]):
+                        self._resume(case_id, "approval", {"action": "approve"})
+            except SendBusy:
+                pass  # another worker is finishing this send
+            finally:
+                self.flush_calls()
+
+    def recover(self) -> None:
+        """Picks up every unfinished case, for example after a restart."""
+        with Session(self.engine) as session:
+            finished = (Status.CLEAN, Status.RESOLVED, Status.ACCEPTED)
+            open_ids = session.scalars(
+                select(db.Case.id).where(db.Case.status.not_in(finished)).order_by(db.Case.id)
+            ).all()
+        for case_id in open_ids:
+            self.run(case_id)
+
+    def _approved(self, message_id: int) -> bool:
+        with Session(self.engine) as session:
+            message = session.get(db.Message, message_id)
+            return not message.sent_at and approval_for(session, message) is not None
 
     def _resume(self, case_id: str, expected: str, value: dict) -> bool:
         with self._locks[case_id]:
             waiting = self.waiting_for(case_id)
             if waiting is None or waiting["type"] != expected:
                 return False
-            self.graph.invoke(Command(resume=value), self._config(case_id), durability="sync")
+            try:
+                config = self._config(case_id)
+                self.graph.invoke(Command(resume=value), config, durability="sync")
+            finally:
+                self.flush_calls()
             return True
 
     # -- loading ------------------------------------------------------------------------
@@ -104,6 +147,7 @@ class Runtime:
                 )
             if loaded.invoice_id and not entry.get("history"):
                 invoices.append(loaded.invoice_id)
+        self.flush_calls()
         return [self.open_case(invoice_id) for invoice_id in invoices]
 
     def open_case(self, invoice_id: int) -> str:
@@ -129,7 +173,11 @@ class Runtime:
                 if status != Status.AWAITING_APPROVAL:
                     raise ApprovalError(f"case is {status}, not awaiting approval")
                 self._record(session, message, body_sha256, actor, "approve", None)
-            self._resume(case_id, "approval", {"action": "approve"})
+            fault_point("after_approval")
+            try:
+                self._resume(case_id, "approval", {"action": "approve"})
+            except SendBusy:
+                return  # a concurrent approval got there first
             self.run(case_id)
 
     def _record(self, session, message, sha, actor, decision, reason) -> None:
@@ -160,14 +208,25 @@ class Runtime:
         if action not in ("accept", "rework") or not reason.strip():
             raise ApprovalError("give a reason and choose accept or rework")
         with self._locks[case_id]:
+            with Session(self.engine) as session, session.begin():
+                status = session.get(db.Case, case_id).status
+                if status not in (Status.AWAITING_APPROVAL, Status.ESCALATED):
+                    raise ApprovalError("there is nothing to reject on this case")
+                drafts = [m for m in store.outbound(session, case_id) if not m.sent_at]
+                if status == Status.AWAITING_APPROVAL:
+                    self._record(session, drafts[-1], drafts[-1].body_sha256, actor, action, reason)
             waiting = self.waiting_for(case_id)
-            if waiting is None or waiting["type"] not in ("approval", "escalated"):
-                raise ApprovalError("there is nothing to reject on this case")
-            if waiting["type"] == "approval":
-                with Session(self.engine) as session, session.begin():
-                    message = session.get(db.Message, waiting["message_id"])
-                    self._record(session, message, message.body_sha256, actor, action, reason)
-            self._resume(case_id, waiting["type"], {"action": action, "reason": reason})
+            expected = "approval" if status == Status.AWAITING_APPROVAL else "escalated"
+            if waiting and waiting["type"] == expected:
+                self._resume(case_id, expected, {"action": action, "reason": reason})
+                return
+            # The graph is mid-step (for example after a crash): record the decision now.
+            # The send step will find the approval gone and will not send.
+            if action != "accept":
+                raise ApprovalError("this case is mid-step: recover it before asking for rework")
+            with Session(self.engine) as session, session.begin():
+                case = session.get(db.Case, case_id)
+                store.move(session, case, Status.ACCEPTED, self.clock.now(), reason=reason)
 
     # -- time ---------------------------------------------------------------------------
 
@@ -177,6 +236,7 @@ class Runtime:
 
     def tick(self) -> None:
         """Delivers carrier replies and fires follow-up or escalation timers."""
+        self.recover()
         with Session(self.engine) as session:
             waiting = session.scalars(
                 select(db.Case.id)

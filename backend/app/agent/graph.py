@@ -19,9 +19,20 @@ from app.agent.guard import draft_problems, guard_decision
 from app.agent.tools import CaseTools
 from app.clock import Clock
 from app.db import models as db
+from app.domain.audit import audit
 from app.domain.lifecycle import Status
 from app.domain.models import AuditResult, Decision, FindingType
 from app.extraction.ingest import Ingestor
+from app.llm import ModelUnavailable, SpendLimitReached
+
+MODEL_FAILURES = (ModelUnavailable, SpendLimitReached)
+
+
+PROOF_TYPES = {"pod", "bol", "certificate"}
+
+
+class SendBusy(Exception):
+    """Another worker holds this send; it will finish it."""
 
 
 class CaseState(TypedDict, total=False):
@@ -45,6 +56,14 @@ def build_graph(deps: Deps, checkpointer):
     def now():
         return deps.clock.now()
 
+    def give_up(case_id: str, step: str, error: Exception) -> CaseState:
+        """A model failure never loses a case: a person gets it, with the error."""
+        with Session(deps.engine) as session, session.begin():
+            case = session.get(db.Case, case_id)
+            why = f"{step} failed: {error}"
+            store.move(session, case, Status.ESCALATED, now(), why=why)
+        return {"goto": "escalated"}
+
     def audit_node(state: CaseState) -> CaseState:
         with Session(deps.engine) as session, session.begin():
             case = session.get(db.Case, state["case_id"])
@@ -59,11 +78,14 @@ def build_graph(deps: Deps, checkpointer):
         return {"goto": "investigate"}
 
     def investigate_node(state: CaseState) -> CaseState:
-        with Session(deps.engine) as session, session.begin():
-            tools = CaseTools(session, state["case_id"])
-            investigation = deps.brain.investigate(tools)
-            tools.case.investigation = investigation.model_dump(mode="json")
-            store.log(session, tools.case.id, "investigated", now(), tool_calls=tools.calls)
+        try:
+            with Session(deps.engine) as session, session.begin():
+                tools = CaseTools(session, state["case_id"])
+                investigation = deps.brain.investigate(tools)
+                tools.case.investigation = investigation.model_dump(mode="json")
+                store.log(session, tools.case.id, "investigated", now(), tool_calls=tools.calls)
+        except MODEL_FAILURES as error:
+            return give_up(state["case_id"], "investigation", error)
         return {"goto": "guard"}
 
     def guard_node(state: CaseState) -> CaseState:
@@ -89,6 +111,12 @@ def build_graph(deps: Deps, checkpointer):
         return {"goto": "draft", "kind": kind}
 
     def draft_node(state: CaseState) -> CaseState:
+        try:
+            return write_draft(state)
+        except MODEL_FAILURES as error:
+            return give_up(state["case_id"], "drafting", error)
+
+    def write_draft(state: CaseState) -> CaseState:
         with Session(deps.engine) as session, session.begin():
             case = session.get(db.Case, state["case_id"])
             invoice = store.invoice_chain(session, case)[-1]
@@ -158,9 +186,12 @@ def build_graph(deps: Deps, checkpointer):
         return {"goto": "investigate"}
 
     def send_node(state: CaseState) -> CaseState:
-        outcome = deps.outbox.send(state["message_id"])
+        try:
+            outcome = deps.outbox.send(state["message_id"])
+        except outbox.NotApproved:
+            return {"goto": "approval"}  # the text changed after approval: ask again
         if outcome == outbox.BUSY:
-            raise RuntimeError("another worker is sending this message")
+            raise SendBusy(state["case_id"])
         if outcome == outbox.SENT:
             return {"goto": "wait"}
         with Session(deps.engine) as session:
@@ -184,6 +215,8 @@ def build_graph(deps: Deps, checkpointer):
         with Session(deps.engine) as session, session.begin():
             case = session.get(db.Case, state["case_id"])
             seen = session.scalar(select(db.Message).where(db.Message.idempotency_key == key))
+            if seen is not None and case.status == Status.AWAITING_CARRIER:
+                return {"goto": "wait"}  # the same reply again: already processed
             if seen is None:
                 session.add(
                     db.Message(
@@ -215,22 +248,23 @@ def build_graph(deps: Deps, checkpointer):
                 return {"goto": "end" if case.status == Status.RESOLVED else "investigate"}
             chain = store.invoice_chain(session, case)
             first, latest = chain[0], chain[-1]
+            attached = {f["type"] for f in state["reply"]["files"]}
+            was_disputing = case.decision == Decision.DISPUTE
+            # A duplicate is put right only by voiding it: a zero bill. Any other figure,
+            # however well priced, would pay the same shipment twice.
+            original = audit(facts.audit_input(session, first))
+            duplicate = any(f.type is FindingType.DUPLICATE_INVOICE for f in original.findings)
+            voided = duplicate and latest is not first and latest.total == 0
+            result = None if duplicate else facts.audit_case(session, case, latest)
             pods = facts.shipment_documents(session, latest.shipment_id, "pod")
-            was_duplicate = any(
-                f == FindingType.DUPLICATE_INVOICE
-                for f in session.scalars(
-                    select(db.Finding.type).where(db.Finding.case_id == case.id)
-                )
+            refused_with_evidence = (
+                was_disputing and "invoice" not in attached and attached & PROOF_TYPES
             )
-            # Re-audited from scratch. A voided duplicate is corrected by a zero bill.
-            voided = was_duplicate and latest is not first and latest.total == 0
-            if not voided:
-                result = facts.audit_case(session, case, latest)
-            if facts.pods_conflict(pods):
+            if refused_with_evidence or facts.pods_conflict(pods):
                 why = "the carrier's evidence conflicts with ours"
                 store.move(session, case, Status.ESCALATED, now(), why=why)
                 return {"goto": "escalated"}
-            if voided or result.is_clean:
+            if voided or (result is not None and result.is_clean):
                 case.recovered_amount = first.total - latest.total
                 case.next_action_at = None
                 store.move(session, case, Status.RESOLVED, now(), invoice=latest.number)
@@ -250,13 +284,13 @@ def build_graph(deps: Deps, checkpointer):
 
     nodes = {
         "audit": (audit_node, ("investigate",)),
-        "investigate": (investigate_node, ("guard",)),
+        "investigate": (investigate_node, ("guard", "escalated")),
         "guard": (guard_node, ("draft", "escalated")),
-        "draft": (draft_node, ("approval",)),
+        "draft": (draft_node, ("approval", "escalated")),
         "approval": (approval_node, ("send", "investigate")),
-        "send": (send_node, ("wait", "escalated")),
+        "send": (send_node, ("wait", "escalated", "approval")),
         "wait": (wait_node, ("ingest_reply", "draft", "escalated")),
-        "ingest_reply": (ingest_reply_node, ("verify",)),
+        "ingest_reply": (ingest_reply_node, ("verify", "wait")),
         "verify": (verify_node, ("investigate", "escalated")),
         "escalated": (escalated_node, ("investigate",)),
     }

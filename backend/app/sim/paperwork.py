@@ -87,3 +87,12 @@ def certificate_doc(*, carrier, pro_number, number, weight_lb, units):
         ],
         "tables": [units_table(units)],
     }
+
+
+def letter_doc(*, carrier, pro_number, lines):
+    return {
+        "type": "letter",
+        "carrier": carrier,
+        "fields": [["pro_number", pro_number]],
+        "notes": list(lines),
+    }

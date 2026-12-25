@@ -31,6 +31,10 @@ class CaseTools:
         self.invoice = store.invoice_chain(session, self.case)[-1]
         self.calls = 0
 
+    def _document_ids(self) -> set[int]:
+        rows = select(db.Document.id).where(db.Document.shipment_id == self.invoice.shipment_id)
+        return set(self.session.scalars(rows))
+
     def _count(self) -> None:
         self.calls += 1
         if self.calls > MAX_TOOL_CALLS:

@@ -3,6 +3,7 @@
 import os
 
 FAULT_POINTS = (
+    "after_approval",
     "after_intent",
     "before_send",
     "after_carrier_received",

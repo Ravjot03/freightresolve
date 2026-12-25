@@ -215,6 +215,12 @@ def build(out: Path, seed: int = 42, count: int = 60) -> None:
                 "delivery_date": case["ship_date"] + timedelta(days=3),
                 "services": case["pod"],
                 "units": case["units"],
+                "duplicate": case["category"] == "duplicate",
+                "ship_date": case["ship_date"],
+                "origin_zip": case["origin_zip"],
+                "dest_zip": case["dest_zip"],
+                "bol_weight_lb": case["weight"],
+                "requested": case["requested"],
             }
         )
 

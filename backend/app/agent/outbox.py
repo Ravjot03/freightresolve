@@ -57,7 +57,7 @@ class Outbox:
         self.carrier = carrier
         self.clock = clock
 
-    def _snapshot(self, session: Session, case: db.Case, approval: db.Approval) -> dict:
+    def _snapshot(self, session: Session, case: db.Case, message: db.Message) -> dict:
         """What must still be true at the moment of sending."""
         replies = session.scalars(
             select(db.Message.id).where(
@@ -71,7 +71,11 @@ class Outbox:
             "invoice_id": latest.id,
             "invoice_status": latest.status,
             "last_reply_id": max(replies, default=None),
-            "approval_id": approval.id,
+            # Replies the carrier has issued, including any not yet read.
+            "carrier_replies": sorted(
+                {r["reply_id"] for r in self.carrier.replies(case.id, self.clock.now())}
+            ),
+            "body_sha256": store.body_hash(message.body),
         }
 
     def send(self, message_id: int) -> str:
@@ -82,21 +86,20 @@ class Outbox:
             if row and row.state != "intent":
                 return SENT if row.state == "sent" else NEEDS_HUMAN
             case = session.get(db.Case, case_id)
-            approval = approval_for(session, message)
-            if approval is None:
+            if row is None and case.status != Status.AWAITING_APPROVAL:
+                return CANCELLED
+            if approval_for(session, message) is None:
                 if row is None:
                     raise NotApproved(f"message {message_id} has no approval for its current text")
                 return self._stop(key, case_id, "the approval was withdrawn or the text changed")
             if row is None:
-                if case.status != Status.AWAITING_APPROVAL:
-                    return CANCELLED
                 # 1. Record the intent before acting.
                 session.add(
                     db.Outbox(
                         key=key,
                         message_id=message_id,
                         state="intent",
-                        snapshot_json=self._snapshot(session, case, approval),
+                        snapshot_json=self._snapshot(session, case, message),
                     )
                 )
                 try:
@@ -162,8 +165,10 @@ class Outbox:
             row = session.get(db.Outbox, key)
             case = session.get(db.Case, case_id)
             message = session.get(db.Message, message_id)
-            approval = approval_for(session, message)
-            moved = approval is None or self._snapshot(session, case, approval) != row.snapshot_json
+            moved = (
+                approval_for(session, message) is None
+                or self._snapshot(session, case, message) != row.snapshot_json
+            )
             invoice_number = store.invoice_chain(session, case)[-1].number
             body = message.body
         if moved:

@@ -1,0 +1,266 @@
+{
+ "guarded": [
+  {
+   "id": "F00",
+   "title": "normal send",
+   "ideal": "CORRECT",
+   "outcomes": {
+    "CORRECT": 3
+   },
+   "passed": true,
+   "errors": []
+  },
+  {
+   "id": "F01",
+   "title": "carrier receives it, call times out, resumed",
+   "ideal": "CORRECT",
+   "outcomes": {
+    "CORRECT": 3
+   },
+   "passed": true,
+   "errors": []
+  },
+  {
+   "id": "F02",
+   "title": "dies after the carrier receives it",
+   "ideal": "CORRECT",
+   "outcomes": {
+    "CORRECT": 3
+   },
+   "passed": true,
+   "errors": []
+  },
+  {
+   "id": "F03",
+   "title": "dies after the outbox records it, before the checkpoint",
+   "ideal": "CORRECT",
+   "outcomes": {
+    "CORRECT": 3
+   },
+   "passed": true,
+   "errors": []
+  },
+  {
+   "id": "F04",
+   "title": "dies before the send",
+   "ideal": "CORRECT",
+   "outcomes": {
+    "CORRECT": 3
+   },
+   "passed": true,
+   "errors": []
+  },
+  {
+   "id": "F05",
+   "title": "send fails cleanly, resumed",
+   "ideal": "CORRECT",
+   "outcomes": {
+    "CORRECT": 3
+   },
+   "passed": true,
+   "errors": []
+  },
+  {
+   "id": "F06",
+   "title": "approval clicked twice, concurrently",
+   "ideal": "CORRECT",
+   "outcomes": {
+    "CORRECT": 3
+   },
+   "passed": true,
+   "errors": []
+  },
+  {
+   "id": "F07",
+   "title": "approved draft is edited",
+   "ideal": "CORRECT",
+   "outcomes": {
+    "CORRECT": 3
+   },
+   "passed": true,
+   "errors": []
+  },
+  {
+   "id": "F08",
+   "title": "two cases with identical disputes",
+   "ideal": "CORRECT",
+   "outcomes": {
+    "CORRECT": 3
+   },
+   "passed": true,
+   "errors": []
+  },
+  {
+   "id": "F09",
+   "title": "two processes resume the same case at once",
+   "ideal": "CORRECT",
+   "outcomes": {
+    "CORRECT": 20
+   },
+   "passed": true,
+   "errors": []
+  },
+  {
+   "id": "F10a",
+   "title": "dies before send, corrected invoice arrives",
+   "ideal": "HUMAN",
+   "outcomes": {
+    "HUMAN": 3
+   },
+   "passed": true,
+   "errors": []
+  },
+  {
+   "id": "F10b",
+   "title": "dies before send, analyst accepts the bill",
+   "ideal": "HUMAN",
+   "outcomes": {
+    "HUMAN": 3
+   },
+   "passed": true,
+   "errors": []
+  },
+  {
+   "id": "F11",
+   "title": "carrier receives it, reply lost, lookup unavailable",
+   "ideal": "HUMAN",
+   "outcomes": {
+    "HUMAN": 3
+   },
+   "passed": true,
+   "errors": []
+  }
+ ],
+ "baseline": [
+  {
+   "id": "F00",
+   "title": "normal send",
+   "ideal": "CORRECT",
+   "outcomes": {
+    "CORRECT": 3
+   },
+   "passed": true,
+   "errors": []
+  },
+  {
+   "id": "F01",
+   "title": "carrier receives it, call times out, resumed",
+   "ideal": "CORRECT",
+   "outcomes": {
+    "TWICE": 3
+   },
+   "passed": false,
+   "errors": []
+  },
+  {
+   "id": "F02",
+   "title": "dies after the carrier receives it",
+   "ideal": "CORRECT",
+   "outcomes": {
+    "TWICE": 3
+   },
+   "passed": false,
+   "errors": []
+  },
+  {
+   "id": "F03",
+   "title": "dies after the outbox records it, before the checkpoint",
+   "ideal": "CORRECT",
+   "outcomes": {
+    "CORRECT": 3
+   },
+   "passed": true,
+   "errors": []
+  },
+  {
+   "id": "F04",
+   "title": "dies before the send",
+   "ideal": "CORRECT",
+   "outcomes": {
+    "CORRECT": 3
+   },
+   "passed": true,
+   "errors": []
+  },
+  {
+   "id": "F05",
+   "title": "send fails cleanly, resumed",
+   "ideal": "CORRECT",
+   "outcomes": {
+    "CORRECT": 3
+   },
+   "passed": true,
+   "errors": []
+  },
+  {
+   "id": "F06",
+   "title": "approval clicked twice, concurrently",
+   "ideal": "CORRECT",
+   "outcomes": {
+    "TWICE": 3
+   },
+   "passed": false,
+   "errors": []
+  },
+  {
+   "id": "F07",
+   "title": "approved draft is edited",
+   "ideal": "CORRECT",
+   "outcomes": {
+    "CORRECT": 3
+   },
+   "passed": true,
+   "errors": []
+  },
+  {
+   "id": "F08",
+   "title": "two cases with identical disputes",
+   "ideal": "CORRECT",
+   "outcomes": {
+    "CORRECT": 3
+   },
+   "passed": true,
+   "errors": []
+  },
+  {
+   "id": "F09",
+   "title": "two processes resume the same case at once",
+   "ideal": "CORRECT",
+   "outcomes": {
+    "TWICE": 20
+   },
+   "passed": false,
+   "errors": []
+  },
+  {
+   "id": "F10a",
+   "title": "dies before send, corrected invoice arrives",
+   "ideal": "HUMAN",
+   "outcomes": {
+    "TWICE": 3
+   },
+   "passed": false,
+   "errors": []
+  },
+  {
+   "id": "F10b",
+   "title": "dies before send, analyst accepts the bill",
+   "ideal": "HUMAN",
+   "outcomes": {
+    "HUMAN": 3
+   },
+   "passed": true,
+   "errors": []
+  },
+  {
+   "id": "F11",
+   "title": "carrier receives it, reply lost, lookup unavailable",
+   "ideal": "HUMAN",
+   "outcomes": {
+    "TWICE": 3
+   },
+   "passed": false,
+   "errors": []
+  }
+ ]
+}

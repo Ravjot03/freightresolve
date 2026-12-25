@@ -13,3 +13,9 @@
 8. **The 1.00 USD tolerance applies per finding**, not only to the total.
 9. **Extraction runs at ingest, not as a graph node.** A case is opened per invoice after its
    documents are read, so each case graph starts at `audit`.
+10. **A duplicate is resolved only by a zero-total correction.** A re-priced "correction" of a
+    duplicate would pass a normal audit and pay the shipment twice.
+11. **A dispute answered with documents and no corrected invoice escalates**, even if the documents
+    would pass a re-audit: the carrier's evidence against ours is for a person to weigh.
+12. **Refusal fallback.** Sonnet 5.6 calls name `claude-sonnet-5-5` as the fallback for a declined
+    request. The model that actually served each call is logged.
