@@ -14,14 +14,32 @@ from sqlalchemy.orm import Session
 from app.db import models as db
 from app.extraction.patterns import parse
 from app.extraction.schema import Extraction
-from app.extraction.text import page_texts
+from app.extraction.text import PageText, pypdf_reader
 
 Extractor = Callable[[Path, str], tuple[list[str], Extraction]]
+MIN_OCR_CONFIDENCE = 0.85
 
 
-def pattern_extractor(path: Path, doc_type: str) -> tuple[list[str], Extraction]:
-    pages = page_texts(path)
-    return pages, parse(pages, doc_type)
+def make_extractor(reader: Callable[[Path], PageText], parser=parse) -> Extractor:
+    """`parser` turns page texts into fields: text patterns, or the model."""
+
+    def extract(path: Path, doc_type: str) -> tuple[list[str], Extraction]:
+        text = reader(path)
+        extraction = parser(text.pages, doc_type)
+        if text.ocr_confidence is not None:
+            poor = text.ocr_confidence < MIN_OCR_CONFIDENCE
+            # On a scan, lines that do not add up most likely mean a misread.
+            if doc_type == "invoice" and extraction.readable:
+                data = extraction.data()
+                poor = poor or sum(c.amount for c in data.charges) != data.total
+            if poor:
+                extraction.confidence = min(extraction.confidence, 0.5)
+        return text.pages, extraction
+
+    return extract
+
+
+pattern_extractor = make_extractor(pypdf_reader)
 
 
 @dataclass

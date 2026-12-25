@@ -2,7 +2,7 @@ PYTHON ?= $(shell command -v python3.12 || command -v python3.11 || command -v p
 VENV := .venv
 BIN := $(VENV)/bin
 
-.PHONY: setup dev test lint migrate data
+.PHONY: setup dev test lint migrate data accuracy
 
 setup: $(BIN)/.installed
 	@test -f .env || cp .env.example .env
@@ -27,3 +27,8 @@ lint: setup
 
 data: setup
 	$(BIN)/python -m data.generator.build --seed 42 --count 60
+
+# Haiku extraction: make accuracy EXTRACTOR=model (paid; needs ANTHROPIC_API_KEY in .env)
+EXTRACTOR ?= patterns
+accuracy: data
+	$(BIN)/python -m eval.extraction_accuracy --extractor $(EXTRACTOR)

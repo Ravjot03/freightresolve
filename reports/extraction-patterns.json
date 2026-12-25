@@ -1,0 +1,132 @@
+{
+ "extractor": "text patterns",
+ "seed": 42,
+ "date": "2026-12-25",
+ "split": "development",
+ "documents": 137,
+ "accuracy": 1.0,
+ "correct": 925,
+ "fields": 925,
+ "by_kind": {
+  "clean": [
+   677,
+   677
+  ],
+  "scanned": [
+   248,
+   248
+  ]
+ },
+ "by_field": {
+  "scac": [
+   136,
+   136
+  ],
+  "dest_zip": [
+   42,
+   42
+  ],
+  "origin_zip": [
+   42,
+   42
+  ],
+  "pro_number": [
+   130,
+   130
+  ],
+  "requested": [
+   42,
+   42
+  ],
+  "ship_date": [
+   42,
+   42
+  ],
+  "weight_lb": [
+   42,
+   42
+  ],
+  "units": [
+   45,
+   45
+  ],
+  "billed_class": [
+   45,
+   45
+  ],
+  "billed_weight_lb": [
+   45,
+   45
+  ],
+  "invoice_date": [
+   45,
+   45
+  ],
+  "invoice_number": [
+   45,
+   45
+  ],
+  "total": [
+   45,
+   45
+  ],
+  "charges": [
+   45,
+   45
+  ],
+  "delivery_date": [
+   40,
+   40
+  ],
+  "services": [
+   40,
+   40
+  ],
+  "certificate_number": [
+   3,
+   3
+  ],
+  "certified_weight_lb": [
+   3,
+   3
+  ],
+  "discount_percent": [
+   6,
+   6
+  ],
+  "effective_from": [
+   6,
+   6
+  ],
+  "effective_to": [
+   6,
+   6
+  ],
+  "fuel_percent": [
+   6,
+   6
+  ],
+  "minimum_charge": [
+   6,
+   6
+  ],
+  "version": [
+   6,
+   6
+  ],
+  "fees": [
+   6,
+   6
+  ],
+  "lane_rates": [
+   6,
+   6
+  ]
+ },
+ "unreadable": {
+  "expected": 1,
+  "flagged": 1,
+  "wrongly_flagged": []
+ },
+ "misses": []
+}

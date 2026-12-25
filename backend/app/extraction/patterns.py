@@ -67,6 +67,11 @@ VALUE_PATTERNS = {
 NUMBER = r"\d+(?:\.\d+)?"
 
 
+def _ocr_key(name: str) -> str:
+    """Compares names ignoring lost spaces and the I / l confusion."""
+    return name.replace(" ", "").lower().replace("i", "l")
+
+
 def _money(text: str) -> str:
     return text.replace("$", "").replace(",", "")
 
@@ -84,62 +89,88 @@ def _value(key: str, raw: str):
     if key in ("total", "minimum_charge"):
         return _money(raw)
     if key == "requested":
-        return [] if raw == "None" else [SERVICE_NAMES.get(n, n) for n in raw.split(", ")]
+        if raw == "None":
+            return []
+        codes = {_ocr_key(n): code for n, code in SERVICE_NAMES.items()}
+        return [codes.get(_ocr_key(n), n) for n in raw.split(",")]
     return raw
+
+
+def loose(name: str) -> str:
+    """A regex for a printed label that tolerates the usual OCR slips."""
+    return "".join(r"\s*" if c == " " else "[lI]" if c == "l" else re.escape(c) for c in name)
+
+
+def _labels() -> list[tuple[str, str]]:
+    """(label, regex), longest first."""
+    names = {label for labels in LABELS.values() for label in labels}
+    return [(label, loose(label)) for label in sorted(names, key=len, reverse=True)]
+
+
+def _keys(label: str) -> list[str]:
+    # "WT-LB" labels both the billed and the BOL weight.
+    return [key for key, labels in LABELS.items() if label in labels]
 
 
 def _header_fields(lines: list[str]) -> dict[str, str]:
     """Finds labelled values in any of the three layouts."""
     found: dict[str, str] = {}
-    by_label = {label: key for key, labels in LABELS.items() for label in labels}
+    labels = _labels()
     for index, line in enumerate(lines):
-        # "Label: value" and "LABEL ..... value"
-        match = re.match(r"^(.+?)(?:: | \.{2,} )(.+)$", line)
-        if match and match[1] in by_label:
-            _keep(found, by_label[match[1]], match[2].strip(), match[1])
-            continue
         # One or two labels on a line, their values on the next.
-        keys = _split_labels(line, by_label)
-        if not keys or index + 1 >= len(lines):
+        columns = _label_line(line, labels)
+        if columns:
+            rest = lines[index + 1] if index + 1 < len(lines) else ""
+            for label in columns:
+                pattern = VALUE_PATTERNS.get(_keys(label)[0], NUMBER)
+                value = re.match(rf"\s*({pattern})", rest)
+                if not value:
+                    break
+                for key in _keys(label):
+                    found.setdefault(key, value[1].strip())
+                rest = rest[value.end() :]
             continue
-        rest = lines[index + 1]
-        for key, label in keys:
-            pattern = VALUE_PATTERNS.get(key, NUMBER)
-            value = re.match(rf"\s*({pattern})", rest)
-            if not value:
-                break
-            _keep(found, key, value[1].strip(), label)
-            rest = rest[value.end() :]
+        # "Label: value", "LABEL ..... value", or the same with the dots lost.
+        for label, regex in labels:
+            match = re.match(rf"^{regex}(?::|[\s.]*\s)\s*(.+)$", line)
+            if not match:
+                continue
+            raw = match[1].strip()
+            for key in _keys(label):
+                if re.fullmatch(VALUE_PATTERNS.get(key, NUMBER), raw):
+                    found.setdefault(key, raw)
+            break
     return found
 
 
-def _keep(found: dict, key: str, raw: str, label: str) -> None:
-    # "WT-LB" labels both the billed and the BOL weight.
-    for name, labels in LABELS.items():
-        if label in labels:
-            found.setdefault(name, raw)
-
-
-def _split_labels(line: str, by_label: dict) -> list[tuple[str, str]]:
-    if line in by_label:
-        return [(by_label[line], line)]
-    for label, key in by_label.items():
-        if line.startswith(label + " ") and (other := line[len(label) + 1 :]) in by_label:
-            return [(key, label), (by_label[other], other)]
+def _label_line(line: str, labels: list[tuple[str, str]]) -> list[str]:
+    for label, regex in labels:
+        if re.fullmatch(regex, line):
+            return [label]
+    for first, regex in labels:
+        if match := re.match(rf"^{regex}\s+", line):
+            for second, other in labels:
+                if re.fullmatch(other, line[match.end() :]):
+                    return [first, second]
     return []
+
+
+def _clean(line: str) -> str:
+    """OCR often reads a dollar sign as S."""
+    return re.sub(r"(?<![A-Za-z0-9])S(?=\d[\d,]*\.\d\d\b)", "$", line.strip())
 
 
 def document_type(first_page: list[str]) -> str | None:
     head = first_page[:3]
     for doc_type, titles in TITLES.items():
-        if any(line in titles for line in head):
+        if any(re.fullmatch(loose(title), line) for line in head for title in titles):
             return doc_type
     return None
 
 
 def parse(pages: list[str], expected_type: str) -> Extraction:
     """`pages` is the text of each page. Unreadable input yields confidence 0."""
-    split = [[line.strip() for line in page.splitlines() if line.strip()] for page in pages]
+    split = [[_clean(line) for line in page.splitlines() if line.strip()] for page in pages]
     fields: dict = {}
     where: dict[str, int] = {}
 
@@ -148,24 +179,31 @@ def parse(pages: list[str], expected_type: str) -> Extraction:
         where.setdefault(name, page)
 
     charges, fees, units, rates, services = [], [], [], [], {}
-    charge_names = "|".join(CHARGE_NAMES)
+    unit_numbers: list[int] = []
+    charge_names = "|".join(loose(n) for n in CHARGE_NAMES)
+    service_names = "|".join(loose(n) for n in SERVICE_NAMES)
+    by_name = {_ocr_key(n): code for n, code in CHARGE_NAMES.items()}
+
+    def code_for(printed: str) -> str:
+        return by_name[_ocr_key(printed)]
+
     for number, lines in enumerate(split, start=1):
         for line in lines:
-            if match := re.search(r"\(SCAC ([A-Z]{4})\)", line):
+            if match := re.search(r"\(\s*SCAC\s*([A-Z]{4})\s*\)", line):
                 put("scac", match[1], number)
                 name = re.sub(r"^CARRIER: ", "", line[: match.start()]).strip()
                 put("carrier_name", name, number)
-            elif match := re.match(rf"^({charge_names}) ({MONEY})$", line):
-                charges.append({"code": CHARGE_NAMES[match[1]], "amount": _money(match[2])})
+            elif match := re.match(rf"^({charge_names})\s*({MONEY})$", line):
+                charges.append({"code": code_for(match[1]), "amount": _money(match[2])})
                 where.setdefault("charges", number)
-                where.setdefault(CHARGE_NAMES[match[1]], number)
+                where.setdefault(code_for(match[1]), number)
             elif match := re.match(rf"^([a-z_]+) ({MONEY})$", line):
                 fees.append({"code": match[1], "amount": _money(match[2])})
                 where.setdefault("fees", number)
-            elif match := re.match(rf"^({'|'.join(SERVICE_NAMES)}) (YES|NO|UNKNOWN)$", line):
-                services[SERVICE_NAMES[match[1]]] = match[2].lower()
+            elif match := re.match(rf"^({service_names})\s*(YES|NO|UNKNOWN)$", line):
+                services[code_for(match[1])] = match[2].lower()
                 where.setdefault("services", number)
-                where.setdefault(SERVICE_NAMES[match[1]], number)
+                where.setdefault(code_for(match[1]), number)
             elif match := re.match(rf"^(\d{{3}}) (\d{{3}}) ({NUMBER}) ({MONEY})$", line):
                 keys = ("origin_zip3", "dest_zip3", "freight_class", "rate_per_cwt")
                 rates.append(dict(zip(keys, (*match.groups()[:3], _money(match[4])), strict=True)))
@@ -190,7 +228,8 @@ def parse(pages: list[str], expected_type: str) -> Extraction:
     detected = document_type(split[0]) if split and split[0] else None
     confidence = 0.0
     model = FIELD_MODELS.get(expected_type)
-    if model and detected == expected_type:
+    # An unreadable title is tolerated; a title naming another kind of document is not.
+    if model and detected in (expected_type, None):
         try:
             fields = model.model_validate(fields).model_dump(mode="json")
             confidence = 1.0
@@ -198,4 +237,7 @@ def parse(pages: list[str], expected_type: str) -> Extraction:
             missing = {str(e["loc"][0]) for e in error.errors()}
             confidence = round(max(0.0, 1 - len(missing) / len(model.model_fields)), 2)
             confidence = min(confidence, 0.5)  # anything missing needs a person
+    # A skipped table row would silently change the freight class or the bill.
+    if unit_numbers != list(range(1, len(unit_numbers) + 1)):
+        confidence = min(confidence, 0.5)
     return Extraction(type=expected_type, fields=fields, pages=where, confidence=confidence)
