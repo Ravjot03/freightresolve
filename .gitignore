@@ -14,3 +14,4 @@ web/playwright-report/
 data/documents/*
 data/truth/*
 .DS_Store
+data/carrier/*

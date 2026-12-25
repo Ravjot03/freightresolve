@@ -232,6 +232,7 @@ def audit(data: AuditInput) -> AuditResult:
         CalcLine(code=FUEL, billed=billed_fuel, expected=fuel),
     ]
     supported: set[str] = set()
+    unchecked: list[str] = []  # fees that only a POD could confirm
     for charge in inv.charges:
         code = charge.code
         if code in (LINEHAUL, FUEL):
@@ -250,13 +251,7 @@ def audit(data: AuditInput) -> AuditResult:
             )
         elif data.pod is None:
             expected = None
-            findings.append(
-                _missing(
-                    f"Proof of delivery is needed to check the {code} fee",
-                    Decision.REQUEST_DOCUMENTS,
-                    inv.source.ref(code),
-                )
-            )
+            unchecked.append(code)
         else:
             performed = data.pod.services.get(code, Service.UNKNOWN)
             pod_ref = data.pod.source.ref(code)
@@ -296,6 +291,15 @@ def audit(data: AuditInput) -> AuditResult:
                     evidence=(inv.source.ref(code), *evidence),
                 )
             )
+
+    if unchecked:
+        findings.append(
+            _missing(
+                f"Proof of delivery is needed to check: {', '.join(unchecked)}",
+                Decision.REQUEST_DOCUMENTS,
+                *(inv.source.ref(code) for code in unchecked),
+            )
+        )
 
     if sum((c.amount for c in inv.charges), ZERO) != inv.total:
         flags.append(Flag.TOTAL_DOES_NOT_ADD_UP)

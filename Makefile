@@ -2,7 +2,7 @@ PYTHON ?= $(shell command -v python3.12 || command -v python3.11 || command -v p
 VENV := .venv
 BIN := $(VENV)/bin
 
-.PHONY: setup dev test lint migrate
+.PHONY: setup dev test lint migrate data
 
 setup: $(BIN)/.installed
 	@test -f .env || cp .env.example .env
@@ -24,3 +24,6 @@ test: setup
 
 lint: setup
 	$(BIN)/ruff check backend
+
+data: setup
+	$(BIN)/python -m data.generator.build --seed 42 --count 60
