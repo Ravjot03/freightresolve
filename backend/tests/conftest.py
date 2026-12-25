@@ -29,3 +29,23 @@ def engine(db_url):
     engine = make_engine(db_url)
     yield engine
     engine.dispose()
+
+
+@pytest.fixture(scope="session")
+def dataset(tmp_path_factory):
+    from data.generator.build import build
+
+    out = tmp_path_factory.mktemp("dataset")
+    build(out, seed=42, count=60)
+    return out
+
+
+@pytest.fixture
+def runtime(db_url, dataset, tmp_path):
+    from app.agent.runtime import Runtime
+    from app.sim.carrier import CarrierSimulator
+
+    carrier = CarrierSimulator(tmp_path / "carrier", dataset / "carrier" / "books.json")
+    runtime = Runtime(db_url, tmp_path / "work", carrier)
+    yield runtime
+    runtime.close()

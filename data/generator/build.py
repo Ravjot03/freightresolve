@@ -103,7 +103,8 @@ def build(out: Path, seed: int = 42, count: int = 60) -> None:
         pro = f"{carrier['scac'][1:]}{4100000 + index * 37}"
         number = f"{carrier['scac']}-{52000 + index * 13}"
         stem = f"{pro}"
-        scanned = lambda: scan_rng.random() < 0.25  # noqa: E731
+        # The golden example is the demo walkthrough, so it is never scanned.
+        scanned = lambda: scan_rng.random() < 0.25 and case["variant"] != "golden"  # noqa: B023,E731
         invoice_fields = dict(
             carrier=line,
             pro_number=pro,

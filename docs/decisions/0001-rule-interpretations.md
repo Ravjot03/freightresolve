@@ -11,3 +11,5 @@
 7. **Invoice lines that do not add up to the total**, or no single agreement version or lane rate:
    `ESCALATE`.
 8. **The 1.00 USD tolerance applies per finding**, not only to the total.
+9. **Extraction runs at ingest, not as a graph node.** A case is opened per invoice after its
+   documents are read, so each case graph starts at `audit`.

@@ -51,9 +51,9 @@ class Shipment(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     carrier_id: Mapped[int] = mapped_column(ForeignKey("carriers.id"))
     pro_number: Mapped[str]
-    ship_date: Mapped[date]
-    origin_zip: Mapped[str] = mapped_column(String(5))
-    dest_zip: Mapped[str] = mapped_column(String(5))
+    ship_date: Mapped[date | None]  # unknown until the BOL arrives
+    origin_zip: Mapped[str | None] = mapped_column(String(5))
+    dest_zip: Mapped[str | None] = mapped_column(String(5))
 
 
 class Document(Base):
@@ -102,6 +102,10 @@ class Case(Base):
     contest_by: Mapped[date]
     next_action_at: Mapped[datetime | None]
     version: Mapped[int] = mapped_column(default=1)
+    flags: Mapped[list | None] = mapped_column(JSON)
+    calculation: Mapped[dict | None] = mapped_column(JSON)  # the rules engine's last result
+    investigation: Mapped[dict | None] = mapped_column(JSON)
+    recovered_amount: Mapped[Decimal | None] = mapped_column(Money)
 
     __mapper_args__ = {"version_id_col": version}
 
@@ -111,6 +115,9 @@ class Finding(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     case_id: Mapped[str] = mapped_column(ForeignKey("cases.id"), index=True)
     type: Mapped[str] = mapped_column(String(32))
+    action: Mapped[str] = mapped_column(String(32))
+    reason: Mapped[str]
+    charge_code: Mapped[str | None] = mapped_column(String(32))
     expected: Mapped[Decimal | None] = mapped_column(Money)
     billed: Mapped[Decimal | None] = mapped_column(Money)
     delta: Mapped[Decimal | None] = mapped_column(Money)
@@ -122,6 +129,7 @@ class Message(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     case_id: Mapped[str] = mapped_column(ForeignKey("cases.id"), index=True)
     direction: Mapped[str] = mapped_column(String(8))  # outbound | inbound
+    kind: Mapped[str] = mapped_column(String(24))  # dispute | document_request | follow_up | reply
     body: Mapped[str] = mapped_column(Text)
     body_sha256: Mapped[str] = mapped_column(String(64))
     idempotency_key: Mapped[str] = mapped_column(String(128), unique=True)
@@ -147,6 +155,14 @@ class Approval(Base):
     decision: Mapped[str] = mapped_column(String(16))
     reason: Mapped[str | None]
     at: Mapped[datetime]
+
+
+class ClockState(Base):
+    """The one virtual clock."""
+
+    __tablename__ = "clock"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    now: Mapped[datetime]
 
 
 class Event(Base):

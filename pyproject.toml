@@ -17,10 +17,13 @@ dependencies = [
   "reportlab==5.2.0",
   "pypdfium2==5.16.0",
   "pillow==13.0.0",
+  "pypdf==7.4.2",
+  "langgraph==1.3.6",
+  "langgraph-checkpoint-sqlite==3.2.0",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest==9.2.0", "httpx==0.29.0", "ruff==0.17.8", "pypdf==7.4.2"]
+dev = ["pytest==9.2.0", "httpx==0.29.0", "ruff==0.17.8"]
 
 [tool.setuptools.packages.find]
 where = ["backend"]
@@ -28,6 +31,7 @@ include = ["app*"]
 
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
 pythonpath = ["backend", "."]
 
 [tool.ruff]

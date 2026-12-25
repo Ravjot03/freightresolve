@@ -179,7 +179,7 @@ def audit(data: AuditInput) -> AuditResult:
                 evidence=(
                     inv.source.ref("linehaul"),
                     agreement.source.ref("lane_rates"),
-                    agreement.source.ref("discount"),
+                    agreement.source.ref("discount_percent"),
                 ),
             )
         )
@@ -192,7 +192,7 @@ def audit(data: AuditInput) -> AuditResult:
             proof = (bol.source.ref("weight_lb"),)
         else:
             reason = "Weight certificate contradicts the billed weight or class"
-            proof = (cert.source.ref("weight_lb"),)
+            proof = (cert.source.ref("certified_weight_lb"),)
         findings.append(
             Finding(
                 type=FindingType.REWEIGH_RECLASS,

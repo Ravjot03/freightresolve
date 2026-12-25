@@ -15,13 +15,6 @@ from data.generator.cases import MIX, counts_for
 from tests.integration.truth_adapter import audit_inputs
 
 
-@pytest.fixture(scope="session")
-def dataset(tmp_path_factory):
-    out = tmp_path_factory.mktemp("dataset")
-    build(out, seed=42, count=60)
-    return out
-
-
 def digest(root: Path) -> dict[str, str]:
     return {
         str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
