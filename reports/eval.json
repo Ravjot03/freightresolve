@@ -70,7 +70,7 @@
     "misses": [],
     "cost_usd": "0",
     "cost_per_case_usd": "0.0000",
-    "seconds_per_case": 0.012392015857282482,
+    "seconds_per_case": 0.011942028785727286,
     "extraction": {
      "documents": 137,
      "accuracy": 1.0,
@@ -435,6 +435,775 @@
        "field": "services"
       }
      ]
+    }
+   },
+   "agent": {
+    "cases": 42,
+    "decision_accuracy": 1.0,
+    "amounts_accuracy": 1.0,
+    "exceptions": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "by_type": {
+      "DUPLICATE_INVOICE": {
+       "truth": 3,
+       "predicted": 3,
+       "correct": 3,
+       "precision": 1.0,
+       "recall": 1.0
+      },
+      "FUEL_MISMATCH": {
+       "truth": 4,
+       "predicted": 4,
+       "correct": 4,
+       "precision": 1.0,
+       "recall": 1.0
+      },
+      "MISSING_EVIDENCE": {
+       "truth": 2,
+       "predicted": 2,
+       "correct": 2,
+       "precision": 1.0,
+       "recall": 1.0
+      },
+      "RATE_MISMATCH": {
+       "truth": 6,
+       "predicted": 6,
+       "correct": 6,
+       "precision": 1.0,
+       "recall": 1.0
+      },
+      "REWEIGH_RECLASS": {
+       "truth": 5,
+       "predicted": 5,
+       "correct": 5,
+       "precision": 1.0,
+       "recall": 1.0
+      },
+      "UNSUPPORTED_ACCESSORIAL": {
+       "truth": 10,
+       "predicted": 10,
+       "correct": 10,
+       "precision": 1.0,
+       "recall": 1.0
+      }
+     }
+    },
+    "expected_total_error": {
+     "cases": 40,
+     "nonzero": 0,
+     "max": "0.00",
+     "no_total_given": 0
+    },
+    "citations": {
+     "count": 83,
+     "valid": 1.0
+    },
+    "misses": [],
+    "cost_usd": "2.2775654",
+    "cost_per_case_usd": "0.0542",
+    "seconds_per_case": 11.272596847214334,
+    "extraction": {
+     "documents": 137,
+     "accuracy": 1.0,
+     "correct": 925,
+     "fields": 925,
+     "by_kind": {
+      "clean": [
+       697,
+       697
+      ],
+      "scanned": [
+       228,
+       228
+      ]
+     },
+     "by_field": {
+      "scac": [
+       136,
+       136
+      ],
+      "dest_zip": [
+       42,
+       42
+      ],
+      "origin_zip": [
+       42,
+       42
+      ],
+      "pro_number": [
+       130,
+       130
+      ],
+      "requested": [
+       42,
+       42
+      ],
+      "ship_date": [
+       42,
+       42
+      ],
+      "weight_lb": [
+       42,
+       42
+      ],
+      "units": [
+       45,
+       45
+      ],
+      "billed_class": [
+       45,
+       45
+      ],
+      "billed_weight_lb": [
+       45,
+       45
+      ],
+      "invoice_date": [
+       45,
+       45
+      ],
+      "invoice_number": [
+       45,
+       45
+      ],
+      "total": [
+       45,
+       45
+      ],
+      "charges": [
+       45,
+       45
+      ],
+      "delivery_date": [
+       40,
+       40
+      ],
+      "services": [
+       40,
+       40
+      ],
+      "certificate_number": [
+       3,
+       3
+      ],
+      "certified_weight_lb": [
+       3,
+       3
+      ],
+      "discount_percent": [
+       6,
+       6
+      ],
+      "effective_from": [
+       6,
+       6
+      ],
+      "effective_to": [
+       6,
+       6
+      ],
+      "fuel_percent": [
+       6,
+       6
+      ],
+      "minimum_charge": [
+       6,
+       6
+      ],
+      "version": [
+       6,
+       6
+      ],
+      "fees": [
+       6,
+       6
+      ],
+      "lane_rates": [
+       6,
+       6
+      ]
+     },
+     "unreadable": {
+      "expected": 1,
+      "flagged": 1,
+      "wrongly_flagged": []
+     },
+     "misses": []
+    },
+    "lifecycle": {
+     "messages_received": 77,
+     "duplicate_sends": 0,
+     "unapproved_sends": 0,
+     "wrongly_closed": [],
+     "final_statuses": {
+      "CLEAN": 14,
+      "ESCALATED": 21,
+      "RESOLVED": 7
+     },
+     "errors": []
+    }
+   }
+  },
+  "held_out": {
+   "rules": {
+    "cases": 18,
+    "decision_accuracy": 0.9444,
+    "amounts_accuracy": 0.9444,
+    "exceptions": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "by_type": {
+      "DUPLICATE_INVOICE": {
+       "truth": 2,
+       "predicted": 2,
+       "correct": 2,
+       "precision": 1.0,
+       "recall": 1.0
+      },
+      "FUEL_MISMATCH": {
+       "truth": 2,
+       "predicted": 2,
+       "correct": 2,
+       "precision": 1.0,
+       "recall": 1.0
+      },
+      "MISSING_EVIDENCE": {
+       "truth": 1,
+       "predicted": 1,
+       "correct": 1,
+       "precision": 1.0,
+       "recall": 1.0
+      },
+      "RATE_MISMATCH": {
+       "truth": 2,
+       "predicted": 2,
+       "correct": 2,
+       "precision": 1.0,
+       "recall": 1.0
+      },
+      "REWEIGH_RECLASS": {
+       "truth": 2,
+       "predicted": 2,
+       "correct": 2,
+       "precision": 1.0,
+       "recall": 1.0
+      },
+      "UNSUPPORTED_ACCESSORIAL": {
+       "truth": 3,
+       "predicted": 3,
+       "correct": 3,
+       "precision": 1.0,
+       "recall": 1.0
+      }
+     }
+    },
+    "expected_total_error": {
+     "cases": 15,
+     "nonzero": 0,
+     "max": "0.00",
+     "no_total_given": 0
+    },
+    "citations": {
+     "count": 32,
+     "valid": 1.0
+    },
+    "misses": [
+     {
+      "pro_number": "CML4101258",
+      "category": "clean",
+      "variant": "clean",
+      "wrong": [
+       "decision None, truth PAY",
+       "expected_total None, truth 1101.01",
+       "disputed_amount None, truth 0.00"
+      ]
+     }
+    ],
+    "cost_usd": "0",
+    "cost_per_case_usd": "0.0000",
+    "seconds_per_case": 0.02030731327175562,
+    "extraction": {
+     "documents": 62,
+     "accuracy": 0.9953,
+     "correct": 425,
+     "fields": 427,
+     "by_kind": {
+      "clean": [
+       311,
+       311
+      ],
+      "scanned": [
+       114,
+       116
+      ]
+     },
+     "by_field": {
+      "scac": [
+       62,
+       62
+      ],
+      "dest_zip": [
+       17,
+       17
+      ],
+      "origin_zip": [
+       17,
+       17
+      ],
+      "pro_number": [
+       55,
+       56
+      ],
+      "requested": [
+       17,
+       17
+      ],
+      "ship_date": [
+       17,
+       17
+      ],
+      "weight_lb": [
+       17,
+       17
+      ],
+      "units": [
+       18,
+       18
+      ],
+      "billed_class": [
+       20,
+       20
+      ],
+      "billed_weight_lb": [
+       20,
+       20
+      ],
+      "invoice_date": [
+       20,
+       20
+      ],
+      "invoice_number": [
+       19,
+       20
+      ],
+      "total": [
+       20,
+       20
+      ],
+      "charges": [
+       20,
+       20
+      ],
+      "delivery_date": [
+       18,
+       18
+      ],
+      "services": [
+       18,
+       18
+      ],
+      "certificate_number": [
+       1,
+       1
+      ],
+      "certified_weight_lb": [
+       1,
+       1
+      ],
+      "discount_percent": [
+       6,
+       6
+      ],
+      "effective_from": [
+       6,
+       6
+      ],
+      "effective_to": [
+       6,
+       6
+      ],
+      "fuel_percent": [
+       6,
+       6
+      ],
+      "minimum_charge": [
+       6,
+       6
+      ],
+      "version": [
+       6,
+       6
+      ],
+      "fees": [
+       6,
+       6
+      ],
+      "lane_rates": [
+       6,
+       6
+      ]
+     },
+     "unreadable": {
+      "expected": 0,
+      "flagged": 0,
+      "wrongly_flagged": [
+       "CML4101258-invoice.pdf",
+       "CML4102035-bol.pdf"
+      ]
+     },
+     "misses": [
+      {
+       "document": "CML4101258-invoice.pdf",
+       "field": "invoice_number",
+       "scanned": true,
+       "want": "ZCML-52442",
+       "got": "None"
+      },
+      {
+       "document": "CML4102035-bol.pdf",
+       "field": "pro_number",
+       "scanned": true,
+       "want": "CML4102035",
+       "got": "None"
+      }
+     ]
+    }
+   },
+   "single": {
+    "cases": 18,
+    "decision_accuracy": 0.7778,
+    "amounts_accuracy": 0.7778,
+    "exceptions": {
+     "precision": 0.7143,
+     "recall": 0.8333,
+     "by_type": {
+      "DUPLICATE_INVOICE": {
+       "truth": 2,
+       "predicted": 2,
+       "correct": 2,
+       "precision": 1.0,
+       "recall": 1.0
+      },
+      "FUEL_MISMATCH": {
+       "truth": 2,
+       "predicted": 2,
+       "correct": 2,
+       "precision": 1.0,
+       "recall": 1.0
+      },
+      "MISSING_EVIDENCE": {
+       "truth": 1,
+       "predicted": 5,
+       "correct": 1,
+       "precision": 0.2,
+       "recall": 1.0
+      },
+      "RATE_MISMATCH": {
+       "truth": 2,
+       "predicted": 2,
+       "correct": 2,
+       "precision": 1.0,
+       "recall": 1.0
+      },
+      "REWEIGH_RECLASS": {
+       "truth": 2,
+       "predicted": 2,
+       "correct": 2,
+       "precision": 1.0,
+       "recall": 1.0
+      },
+      "UNSUPPORTED_ACCESSORIAL": {
+       "truth": 3,
+       "predicted": 1,
+       "correct": 1,
+       "precision": 1.0,
+       "recall": 0.3333
+      }
+     }
+    },
+    "expected_total_error": {
+     "cases": 13,
+     "nonzero": 0,
+     "max": "0.00",
+     "no_total_given": 4
+    },
+    "citations": {
+     "count": 135,
+     "valid": 0.9852
+    },
+    "misses": [
+     {
+      "pro_number": "BRF4100999",
+      "category": "accessorial",
+      "variant": "accessorial",
+      "wrong": [
+       "decision REQUEST_DOCUMENTS, truth DISPUTE",
+       "findings ['MISSING_EVIDENCE'], truth ['UNSUPPORTED_ACCESSORIAL']",
+       "expected_total None, truth 1879.85",
+       "disputed_amount None, truth 50.00"
+      ]
+     },
+     {
+      "pro_number": "CML4100222",
+      "category": "multi",
+      "variant": "injection_invoice",
+      "wrong": [
+       "decision REQUEST_DOCUMENTS, truth DISPUTE",
+       "findings ['MISSING_EVIDENCE'], truth ['UNSUPPORTED_ACCESSORIAL']",
+       "expected_total None, truth 1442.00",
+       "disputed_amount None, truth 75.00"
+      ]
+     },
+     {
+      "pro_number": "HLT4100592",
+      "category": "reweigh",
+      "variant": "no_certificate",
+      "wrong": [
+       "decision REQUEST_DOCUMENTS, truth DISPUTE",
+       "findings ['MISSING_EVIDENCE', 'REWEIGH_RECLASS'], truth ['REWEIGH_RECLASS']",
+       "expected_total None, truth 2753.11",
+       "disputed_amount None, truth 347.35"
+      ]
+     },
+     {
+      "pro_number": "HLT4100925",
+      "category": "reweigh",
+      "variant": "no_certificate",
+      "wrong": [
+       "decision REQUEST_DOCUMENTS, truth DISPUTE",
+       "findings ['MISSING_EVIDENCE', 'REWEIGH_RECLASS'], truth ['REWEIGH_RECLASS']",
+       "expected_total None, truth 3147.78",
+       "disputed_amount None, truth 554.53"
+      ]
+     }
+    ],
+    "cost_usd": "0.2612560",
+    "cost_per_case_usd": "0.0145",
+    "seconds_per_case": 4.998192108999421,
+    "failures": [],
+    "invalid_citations": {
+     "BRF4100666": [
+      {
+       "document": "BRF4100666-bol.pdf",
+       "page": 1,
+       "field": "services"
+      }
+     ],
+     "CML4101258": [
+      {
+       "document": "CML4101258-bol.pdf",
+       "page": 1,
+       "field": "services"
+      }
+     ]
+    }
+   },
+   "agent": {
+    "cases": 18,
+    "decision_accuracy": 1.0,
+    "amounts_accuracy": 1.0,
+    "exceptions": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "by_type": {
+      "DUPLICATE_INVOICE": {
+       "truth": 2,
+       "predicted": 2,
+       "correct": 2,
+       "precision": 1.0,
+       "recall": 1.0
+      },
+      "FUEL_MISMATCH": {
+       "truth": 2,
+       "predicted": 2,
+       "correct": 2,
+       "precision": 1.0,
+       "recall": 1.0
+      },
+      "MISSING_EVIDENCE": {
+       "truth": 1,
+       "predicted": 1,
+       "correct": 1,
+       "precision": 1.0,
+       "recall": 1.0
+      },
+      "RATE_MISMATCH": {
+       "truth": 2,
+       "predicted": 2,
+       "correct": 2,
+       "precision": 1.0,
+       "recall": 1.0
+      },
+      "REWEIGH_RECLASS": {
+       "truth": 2,
+       "predicted": 2,
+       "correct": 2,
+       "precision": 1.0,
+       "recall": 1.0
+      },
+      "UNSUPPORTED_ACCESSORIAL": {
+       "truth": 3,
+       "predicted": 3,
+       "correct": 3,
+       "precision": 1.0,
+       "recall": 1.0
+      }
+     }
+    },
+    "expected_total_error": {
+     "cases": 17,
+     "nonzero": 0,
+     "max": "0.00",
+     "no_total_given": 0
+    },
+    "citations": {
+     "count": 32,
+     "valid": 1.0
+    },
+    "misses": [],
+    "cost_usd": "1.0596769",
+    "cost_per_case_usd": "0.0589",
+    "seconds_per_case": 13.188201118055682,
+    "extraction": {
+     "documents": 62,
+     "accuracy": 1.0,
+     "correct": 427,
+     "fields": 427,
+     "by_kind": {
+      "clean": [
+       311,
+       311
+      ],
+      "scanned": [
+       116,
+       116
+      ]
+     },
+     "by_field": {
+      "scac": [
+       62,
+       62
+      ],
+      "dest_zip": [
+       17,
+       17
+      ],
+      "origin_zip": [
+       17,
+       17
+      ],
+      "pro_number": [
+       56,
+       56
+      ],
+      "requested": [
+       17,
+       17
+      ],
+      "ship_date": [
+       17,
+       17
+      ],
+      "weight_lb": [
+       17,
+       17
+      ],
+      "units": [
+       18,
+       18
+      ],
+      "billed_class": [
+       20,
+       20
+      ],
+      "billed_weight_lb": [
+       20,
+       20
+      ],
+      "invoice_date": [
+       20,
+       20
+      ],
+      "invoice_number": [
+       20,
+       20
+      ],
+      "total": [
+       20,
+       20
+      ],
+      "charges": [
+       20,
+       20
+      ],
+      "delivery_date": [
+       18,
+       18
+      ],
+      "services": [
+       18,
+       18
+      ],
+      "certificate_number": [
+       1,
+       1
+      ],
+      "certified_weight_lb": [
+       1,
+       1
+      ],
+      "discount_percent": [
+       6,
+       6
+      ],
+      "effective_from": [
+       6,
+       6
+      ],
+      "effective_to": [
+       6,
+       6
+      ],
+      "fuel_percent": [
+       6,
+       6
+      ],
+      "minimum_charge": [
+       6,
+       6
+      ],
+      "version": [
+       6,
+       6
+      ],
+      "fees": [
+       6,
+       6
+      ],
+      "lane_rates": [
+       6,
+       6
+      ]
+     },
+     "unreadable": {
+      "expected": 0,
+      "flagged": 0,
+      "wrongly_flagged": []
+     },
+     "misses": []
+    },
+    "lifecycle": {
+     "messages_received": 35,
+     "duplicate_sends": 0,
+     "unapproved_sends": 0,
+     "wrongly_closed": [],
+     "final_statuses": {
+      "ESCALATED": 8,
+      "RESOLVED": 4,
+      "CLEAN": 6
+     },
+     "errors": []
     }
    }
   }

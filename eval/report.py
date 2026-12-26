@@ -112,6 +112,9 @@ def markdown(report: dict) -> str:
         "- The single call gets the documents and the question, not the shipper's audit rules "
         "(for example when a fee counts as supported). The other two systems apply those rules "
         "in code, so the gap is partly knowledge of the rules and not only method.",
+        "- The full agent's decisions and amounts come from the rules engine; the model can only "
+        "make a decision more cautious. Its scores therefore test extraction and the workflow, "
+        "not the quality of the model's investigation or drafts, which are not measured.",
         "- A citation is valid when it names a document of the case, an existing page and a field "
         "read from that document. Every document here has one page, and the check does not test "
         "that the cited text supports the finding.",
