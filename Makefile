@@ -2,7 +2,7 @@ PYTHON ?= $(shell command -v python3.12 || command -v python3.11 || command -v p
 VENV := .venv
 BIN := $(VENV)/bin
 
-.PHONY: setup dev demo serve test e2e lint migrate data accuracy crashtest eval mcp
+.PHONY: setup dev demo demo-again serve test e2e lint migrate data accuracy crashtest eval mcp
 
 setup: $(BIN)/.installed web/node_modules/.installed
 	@test -f .env || cp .env.example .env
@@ -33,10 +33,15 @@ dev: migrate
 	@$(MAKE) --no-print-directory serve API_FLAGS="--reload --reload-dir backend"
 
 # A fresh database, the synthetic data set, and no model calls (so no cost).
+DEMO_ENV = LLM_MODE=fake DATABASE_URL=sqlite:///var/demo/app.db WORK_DIR=var/demo/work
+
 demo: data
 	rm -rf var/demo
-	@LLM_MODE=fake DATABASE_URL=sqlite:///var/demo/app.db WORK_DIR=var/demo/work \
-		$(MAKE) --no-print-directory serve
+	@$(DEMO_ENV) $(MAKE) --no-print-directory serve
+
+# Restarts the demo on the same database, to show recovery. See docs/demo-script.md.
+demo-again: setup
+	@$(DEMO_ENV) $(MAKE) --no-print-directory serve
 
 test: setup
 	$(BIN)/pytest -q
