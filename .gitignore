@@ -15,3 +15,5 @@ data/documents/*
 data/truth/*
 .DS_Store
 data/carrier/*
+web/next-env.d.ts
+web/*.tsbuildinfo

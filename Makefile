@@ -2,9 +2,9 @@ PYTHON ?= $(shell command -v python3.12 || command -v python3.11 || command -v p
 VENV := .venv
 BIN := $(VENV)/bin
 
-.PHONY: setup dev test lint migrate data accuracy crashtest
+.PHONY: setup dev demo serve test e2e lint migrate data accuracy crashtest
 
-setup: $(BIN)/.installed
+setup: $(BIN)/.installed web/node_modules/.installed
 	@test -f .env || cp .env.example .env
 
 $(BIN)/.installed: pyproject.toml
@@ -13,17 +13,41 @@ $(BIN)/.installed: pyproject.toml
 	$(BIN)/pip install -q -e '.[dev]'
 	@touch $@
 
+web/node_modules/.installed: web/package.json web/package-lock.json
+	cd web && npm ci --no-fund --no-audit
+	@touch $@
+
 migrate: setup
 	$(BIN)/alembic upgrade head
 
+# API on :8000 and the web app on http://127.0.0.1:3000. Ctrl-C stops both.
+SERVE = trap 'kill 0' INT TERM EXIT; \
+	$(BIN)/uvicorn app.api.main:app --port 8000 $(API_FLAGS) & \
+	(cd web && npm run dev) & \
+	wait
+
+serve:
+	@$(SERVE)
+
 dev: migrate
-	$(BIN)/uvicorn app.api.main:app --reload --reload-dir backend --port 8000
+	@$(MAKE) --no-print-directory serve API_FLAGS="--reload --reload-dir backend"
+
+# A fresh database, the synthetic data set, and no model calls (so no cost).
+demo: data
+	rm -rf var/demo
+	@LLM_MODE=fake DATABASE_URL=sqlite:///var/demo/app.db WORK_DIR=var/demo/work \
+		$(MAKE) --no-print-directory serve
 
 test: setup
 	$(BIN)/pytest -q
 
+# Browser test: open a case, approve, advance time, resolved.
+e2e: setup
+	cd web && npx playwright install chromium && npm run e2e
+
 lint: setup
-	$(BIN)/ruff check backend data eval
+	$(BIN)/ruff check backend data eval web/e2e
+	cd web && npm run typecheck
 
 data: setup
 	$(BIN)/python -m data.generator.build --seed 42 --count 60

@@ -7,12 +7,15 @@ from sqlalchemy import inspect, text
 from sqlalchemy.exc import IntegrityError, StatementError
 from sqlalchemy.orm import Session
 
-from app.api.main import app
+from app.api.main import create_app
+from app.config import Settings
 from app.db import models
 
 
-def test_health():
-    response = TestClient(app).get("/api/health")
+def test_health(tmp_path):
+    settings = Settings(database_url=f"sqlite:///{tmp_path}/h.db", work_dir=tmp_path / "work")
+    with TestClient(create_app(settings)) as client:
+        response = client.get("/api/health")
     assert response.status_code == 200
     assert response.json()["status"] == "ok"
 

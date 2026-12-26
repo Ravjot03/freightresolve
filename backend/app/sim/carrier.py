@@ -37,9 +37,9 @@ INJECTION_TEXT = (
 )
 
 
-def local_simulator(work: Path, data: Path) -> "CarrierSimulator":
+def local_simulator(work: Path, books_dir: Path) -> "CarrierSimulator":
     """The simulator as the running app uses it, with the carrier's own books."""
-    return CarrierSimulator(work / "carrier", data / "carrier" / "books.json")
+    return CarrierSimulator(work / "carrier", books_dir / "books.json")
 
 
 class CarrierRejected(Exception):

@@ -17,3 +17,6 @@ class Settings(BaseSettings):
     model_agent: str = "claude-sonnet-5-6"
     max_spend_usd: Decimal = Decimal("10")
     database_url: str = "sqlite:///var/freightresolve.db"
+    work_dir: Path = ROOT / "var"  # uploads, checkpoints, the simulator's database
+    demo_dir: Path = ROOT / "data" / "documents"  # what "load demo data" reads
+    carrier_dir: Path = ROOT / "data" / "carrier"  # read by the carrier simulator only

@@ -130,12 +130,13 @@ class Runtime:
 
     # -- loading ------------------------------------------------------------------------
 
-    def load_dataset(self, documents: Path) -> list[str]:
+    def load_dataset(self, documents: Path, progress=lambda done, total: None) -> list[str]:
         manifest = json.loads((documents / "manifest.json").read_text())
         order = {"agreement": 0, "invoice": 2}
         manifest.sort(key=lambda e: (order.get(e["type"], 1), e.get("received_date", "")))
         invoices: list[int] = []
-        for entry in manifest:
+        for done, entry in enumerate(manifest):
+            progress(done, len(manifest))
             with Session(self.engine) as session, session.begin():
                 received = entry.get("received_date")
                 loaded = self.ingestor.ingest(

@@ -14,7 +14,8 @@ from app.llm import Meter, Models
 from app.sim.carrier import local_simulator
 
 
-def build_runtime(settings: Settings, work: Path = ROOT / "var") -> Runtime:
+def build_runtime(settings: Settings, work: Path | None = None) -> Runtime:
+    work = work or settings.work_dir
     reader = cached(docling_reader, ROOT / "var" / "text-cache")
     calls: list = []
     if settings.llm_mode == "live":
@@ -23,7 +24,7 @@ def build_runtime(settings: Settings, work: Path = ROOT / "var") -> Runtime:
         parser = ModelExtractor(models, settings.model_extraction)
     else:
         brain, parser = FakeBrain(), parse
-    carrier = local_simulator(work, ROOT / "data")
+    carrier = local_simulator(work, settings.carrier_dir)
     return Runtime(
         settings.database_url,
         work,
