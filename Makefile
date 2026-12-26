@@ -2,7 +2,7 @@ PYTHON ?= $(shell command -v python3.12 || command -v python3.11 || command -v p
 VENV := .venv
 BIN := $(VENV)/bin
 
-.PHONY: setup dev demo serve test e2e lint migrate data accuracy crashtest eval
+.PHONY: setup dev demo serve test e2e lint migrate data accuracy crashtest eval mcp
 
 setup: $(BIN)/.installed web/node_modules/.installed
 	@test -f .env || cp .env.example .env
@@ -60,6 +60,10 @@ accuracy: data
 # Free by default. LIVE=1 prints a cost estimate; add CONFIRMED=1 to spend it.
 eval: data
 	$(BIN)/python -m eval.run $(if $(LIVE),--live) $(if $(CONFIRMED),--yes) $(if $(RESUME),--resume)
+
+# MCP server over stdio: read cases and leave proposals. See README.
+mcp: migrate
+	@$(BIN)/python -m app.mcp.server
 
 crashtest: setup
 	$(BIN)/python -m eval.crashtest

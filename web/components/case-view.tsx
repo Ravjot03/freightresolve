@@ -130,7 +130,22 @@ export function CaseView({ id }: { id: string }) {
           )}
 
           {data.draft && (
-            <DraftPanel key={data.draft.body_sha256} draft={data.draft} path={path} busy={busy} act={act} />
+            <DraftPanel
+              key={data.draft.body_sha256}
+              draft={data.draft}
+              proposals={proposals(data).filter((p) => p.message_id === data.draft?.message_id)}
+              path={path}
+              busy={busy}
+              act={act}
+            />
+          )}
+          {proposals(data).some((p) => p.kind === "decision") && (
+            <section className="card text-sm" aria-labelledby="proposals">
+              <h2 id="proposals" className="font-semibold">Proposed by an assistant</h2>
+              {proposals(data).filter((p) => p.kind === "decision").map((p, i) => (
+                <p key={i}>{label(p.action ?? "")}: {p.why}</p>
+              ))}
+            </section>
           )}
           {(data.draft || data.status === "ESCALATED") && (
             <RejectPanel escalated={data.status === "ESCALATED"} path={path} busy={busy} act={act} />
@@ -189,8 +204,21 @@ export function CaseView({ id }: { id: string }) {
 
 type Act = (url: string, body: unknown) => Promise<void>;
 
-function DraftPanel({ draft, path, busy, act }: {
+type Proposal = {
+  kind: "message" | "decision";
+  why: string;
+  text?: string;
+  action?: string;
+  message_id?: number;
+};
+
+/** Suggestions left through the MCP server. They change nothing until the analyst acts. */
+const proposals = (data: CaseDetail) =>
+  data.timeline.filter((e) => e.type === "proposal").map((e) => e.payload as Proposal);
+
+function DraftPanel({ draft, proposals, path, busy, act }: {
   draft: NonNullable<CaseDetail["draft"]>;
+  proposals: Proposal[];
   path: string;
   busy: boolean;
   act: Act;
@@ -200,6 +228,15 @@ function DraftPanel({ draft, path, busy, act }: {
   return (
     <section className="card space-y-2" aria-labelledby="draft">
       <h2 id="draft" className="font-semibold">Draft {label(draft.kind).toLowerCase()} message</h2>
+      {proposals.map((p, i) => (
+        <div key={i} className="rounded border border-dashed border-slate-400 p-2 text-sm">
+          <p>An assistant proposes new wording: {p.why}</p>
+          <pre className="whitespace-pre-wrap font-sans text-slate-500">{p.text}</pre>
+          <button type="button" className="btn mt-1" onClick={() => setBody(p.text ?? "")}>
+            Put in editor
+          </button>
+        </div>
+      ))}
       <textarea aria-label="Message text" className="field h-64 w-full font-mono" value={body} onChange={(e) => setBody(e.target.value)} />
       <div className="flex flex-wrap gap-2">
         <button

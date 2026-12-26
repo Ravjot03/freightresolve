@@ -14,3 +14,22 @@ make accuracy            # field extraction on development documents
 make eval                # reports/eval.md, free; LIVE=1 prints a cost estimate first
 make crashtest           # reports/crash-matrix.md
 ```
+
+## MCP server
+
+An MCP client can read cases and leave proposals. It has no tool that approves, sends or changes a
+status; proposals appear on the case page for the analyst. Client configuration (stdio), after
+`make setup migrate`:
+
+```json
+{
+  "mcpServers": {
+    "freightresolve": {
+      "command": "/path/to/repo/.venv/bin/python",
+      "args": ["-m", "app.mcp.server"]
+    }
+  }
+}
+```
+
+It reads the database named in `.env`, the one `make dev` uses.
