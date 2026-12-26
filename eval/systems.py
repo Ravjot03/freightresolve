@@ -24,6 +24,7 @@ from app.extraction.ingest import Ingestor, make_extractor
 from app.extraction.patterns import parse
 from app.extraction.schema import Extraction
 from app.extraction.text import cached, docling_reader
+from app.llm import ModelUnavailable
 from app.sim.carrier import BEHAVIORS, local_simulator
 from eval.scoring import citation_valid
 
@@ -361,18 +362,23 @@ def run_single(cases: list[dict], models, model: str, extractions: dict) -> dict
             )
         before = models.meter.spent()
         started = time.monotonic()
-        response = models.create(
-            node="single_call",
-            case_id=pro,
-            model=model,
-            max_tokens=16000,
-            system=SINGLE_PROMPT,
-            output_config={
-                "effort": "medium",
-                "format": {"type": "json_schema", "schema": SINGLE_SCHEMA},
-            },
-            messages=[{"role": "user", "content": "\n\n".join(parts)}],
-        )
+        try:
+            response = models.create(
+                node="single_call",
+                case_id=pro,
+                model=model,
+                max_tokens=16000,
+                system=SINGLE_PROMPT,
+                output_config={
+                    "effort": "medium",
+                    "format": {"type": "json_schema", "schema": SINGLE_SCHEMA},
+                },
+                messages=[{"role": "user", "content": "\n\n".join(parts)}],
+            )
+        except ModelUnavailable as error:  # counted as a miss; the run goes on
+            failures.append(f"{pro}: {error}")
+            predictions[pro] = dict(NOT_OPENED)
+            continue
         seconds = time.monotonic() - started
         spent += models.meter.spent() - before
         if response.stop_reason != "end_turn":

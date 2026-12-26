@@ -119,3 +119,11 @@ def test_spend_cap_stops_the_next_call(tmp_path):
 def test_unpriced_model_is_refused_before_calling(tmp_path):
     with pytest.raises(ValueError, match="no price"):
         cost_of("some-new-model", 1, 1)
+
+
+def test_a_carrier_letter_is_not_sent_for_extraction(tmp_path):
+    client = StubClient(FIELDS)
+    run, _ = extractor(client, tmp_path)
+    result = run([PAGE], "letter")
+    assert result.type == "letter" and not result.readable
+    assert client.requests == []

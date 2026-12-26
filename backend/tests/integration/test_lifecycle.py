@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import models as db
+from app.llm import ModelUnavailable
 from tests.integration.cases import approve, load, pick, status
 
 DISPUTED = ("accessorial", "rate", "fuel", "duplicate", "reweigh", "multi")
@@ -123,3 +124,15 @@ def test_analyst_can_reject_or_ask_for_rework(runtime, dataset, tmp_path):
     assert runtime.carrier.inbox() == []
     approve(runtime, second)
     assert len(runtime.carrier.inbox()) == 1
+
+
+def test_a_model_failure_on_a_reply_goes_to_a_person(runtime, dataset, tmp_path):
+    [case_id] = load(runtime, dataset, tmp_path / "in", pick(dataset, variant="golden")).values()
+    approve(runtime, case_id)
+
+    def down(path, doc_type):
+        raise ModelUnavailable("API is down")
+
+    runtime.ingestor.extractor = down
+    runtime.advance(3)
+    assert status(runtime, case_id) == "ESCALATED"

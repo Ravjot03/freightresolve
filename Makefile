@@ -59,7 +59,7 @@ accuracy: data
 
 # Free by default. LIVE=1 prints a cost estimate; add CONFIRMED=1 to spend it.
 eval: data
-	$(BIN)/python -m eval.run $(if $(LIVE),--live) $(if $(CONFIRMED),--yes)
+	$(BIN)/python -m eval.run $(if $(LIVE),--live) $(if $(CONFIRMED),--yes) $(if $(RESUME),--resume)
 
 crashtest: setup
 	$(BIN)/python -m eval.crashtest

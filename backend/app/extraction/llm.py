@@ -134,6 +134,8 @@ class ModelExtractor:
 
     def __call__(self, pages: list[str], doc_type: str) -> Extraction:
         unreadable = Extraction(type=doc_type, fields={}, confidence=0.0)
+        if doc_type not in _SHAPES:
+            return unreadable  # a letter has no fields, and its wording never needs a model
         if not any(page.strip() for page in pages):
             return unreadable  # nothing to read: do not pay to be told so
         document = "\n".join(

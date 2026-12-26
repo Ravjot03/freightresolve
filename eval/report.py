@@ -109,6 +109,9 @@ def markdown(report: dict) -> str:
         "says little about real invoices.",
         "- The rules engine and the data generator price shipments with separate code, but the "
         "same person wrote both from the same specification.",
+        "- The single call gets the documents and the question, not the shipper's audit rules "
+        "(for example when a fee counts as supported). The other two systems apply those rules "
+        "in code, so the gap is partly knowledge of the rules and not only method.",
         "- A citation is valid when it names a document of the case, an existing page and a field "
         "read from that document. Every document here has one page, and the check does not test "
         "that the cited text supports the finding.",

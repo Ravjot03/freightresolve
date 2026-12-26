@@ -77,7 +77,7 @@ def measured(cases: list[dict], run: dict, extraction: dict | None) -> dict:
     return result
 
 
-def estimate(splits: list[str], limit: int | None) -> Decimal:
+def estimate(splits: list[str], limit: int | None, done: dict) -> Decimal:
     """From the average cost of earlier calls of each kind, in the spend ledger."""
     seen: dict[str, list[Decimal]] = defaultdict(list)
     if LEDGER.exists():
@@ -88,14 +88,17 @@ def estimate(splits: list[str], limit: int | None) -> Decimal:
     def average(node: str, assumed: str) -> Decimal:
         return sum(seen[node]) / len(seen[node]) if seen[node] else Decimal(assumed)
 
-    cases = [c for split in splits for c in cases_of(split, limit)]
-    documents = sum(len(systems.manifest_for(cases_of(s, limit))) for s in splits)
-    disputes = sum(c["decision"] != "PAY" for c in cases)
+    def left(system: str) -> list[list[dict]]:
+        return [cases_of(s, limit) for s in splits if system not in done.get(s, {})]
+
+    documents = sum(len(systems.manifest_for(cases)) for cases in left("agent"))
+    disputes = sum(c["decision"] != "PAY" for cases in left("agent") for c in cases)
+    single_calls = sum(len(cases) for cases in left("single"))
     # Per disputed case, averaged over the carrier behaviors: a case corrected at once takes
     # about 3 investigation turns and 1 draft; one that needs every follow-up about 12 and 4.
     parts = {
         "extraction": documents * average("extract", "0.0004"),
-        "single call": len(cases) * average("single_call", "0.025"),
+        "single call": single_calls * average("single_call", "0.025"),
         "agent": disputes
         * (8 * average("investigate", "0.01") + Decimal("2.5") * average("draft", "0.0015")),
     }
@@ -108,18 +111,28 @@ def main() -> None:
     arguments = argparse.ArgumentParser()
     arguments.add_argument("--live", action="store_true")
     arguments.add_argument("--yes", action="store_true", help="accept the estimated cost")
+    arguments.add_argument(
+        "--resume", action="store_true", help="keep systems an interrupted run already finished"
+    )
     arguments.add_argument("--split", choices=(*SPLITS, "all"), default="all")
     arguments.add_argument("--limit", type=int, help="per split; writes to var/")
     args = arguments.parse_args()
     splits = list(SPLITS) if args.split == "all" else [args.split]
     settings = Settings()
 
+    out = ROOT / "var" / "eval" if args.limit else REPORTS
+    done: dict = {}
+    if args.resume and (out / "eval.json").exists():
+        earlier = json.loads((out / "eval.json").read_text())
+        if earlier["live"] == args.live:
+            done = earlier["splits"]
+
     live = None
     if args.live:
         meter = Meter(settings.max_spend_usd)
         print(f"Estimated cost of this live run (cap ${settings.max_spend_usd}, "
               f"${meter.spent():.2f} already spent):")  # fmt: skip
-        total = estimate(splits, args.limit)
+        total = estimate(splits, args.limit, done)
         print(f"  total: about ${total:.2f}")
         if not args.yes:
             print("Nothing was run. Repeat with --yes to run it.")
@@ -134,32 +147,40 @@ def main() -> None:
         f"{settings.model_agent}" if args.live else "none called",  # fmt: skip
         "splits": {},
     }
+    out.mkdir(parents=True, exist_ok=True)
+
+    def save() -> None:
+        # After every system, so a later failure does not lose what was already paid for.
+        (out / "eval.json").write_text(json.dumps(report, indent=1) + "\n")
+        (out / "eval.md").write_text(markdown(report))
+
     for split in splits:
         cases = cases_of(split, args.limit)
-        block = report["splits"][split] = {}
+        block = report["splits"][split] = dict(done.get(split, {}))
+        # Run even when its result is kept: it is free, and the single call needs what it read.
         print(f"{split}: rules only", flush=True)
         rules = systems.run_rules(cases)
         block["rules"] = measured(cases, rules, extraction_of(cases, rules["extractions"]))
-        if live:
+        save()
+        if live and "single" not in block:
             print(f"{split}: single call", flush=True)
             single = systems.run_single(
                 cases, live[0], settings.model_agent, rules["extractions"]
             )
             block["single"] = measured(cases, single, None)
-        print(f"{split}: full agent", flush=True)
-        if live:
-            live[0].meter.record = None
-            spent_before = live[0].meter.spent()
-        agent = systems.run_agent(cases, live)
-        if live:
-            # Includes extraction, which is not tied to one case.
-            agent["cost_usd"] = live[0].meter.spent() - spent_before
-        block["agent"] = measured(cases, agent, extraction_of(cases, agent["extractions"]))
+            save()
+        if "agent" not in block:
+            print(f"{split}: full agent", flush=True)
+            if live:
+                live[0].meter.record = None
+                spent_before = live[0].meter.spent()
+            agent = systems.run_agent(cases, live)
+            if live:
+                # Includes extraction, which is not tied to one case.
+                agent["cost_usd"] = live[0].meter.spent() - spent_before
+            block["agent"] = measured(cases, agent, extraction_of(cases, agent["extractions"]))
+            save()
 
-    out = ROOT / "var" / "eval" if args.limit else REPORTS
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "eval.json").write_text(json.dumps(report, indent=1) + "\n")
-    (out / "eval.md").write_text(markdown(report))
     print(f"wrote {out / 'eval.md'}")
 
 

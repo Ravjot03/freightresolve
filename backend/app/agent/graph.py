@@ -210,6 +210,12 @@ def build_graph(deps: Deps, checkpointer):
         return {"goto": "escalated"}
 
     def ingest_reply_node(state: CaseState) -> CaseState:
+        try:
+            return record_reply(state)
+        except MODEL_FAILURES as error:  # reading an attachment failed
+            return give_up(state["case_id"], "reading the carrier's reply", error)
+
+    def record_reply(state: CaseState) -> CaseState:
         reply = state["reply"]
         key = f"{state['case_id']}:in:{reply['reply_id']}"
         with Session(deps.engine) as session, session.begin():
@@ -298,7 +304,7 @@ def build_graph(deps: Deps, checkpointer):
         "approval": (approval_node, ("send", "investigate")),
         "send": (send_node, ("wait", "escalated", "approval")),
         "wait": (wait_node, ("ingest_reply", "draft", "escalated")),
-        "ingest_reply": (ingest_reply_node, ("verify", "wait")),
+        "ingest_reply": (ingest_reply_node, ("verify", "wait", "escalated")),
         "verify": (verify_node, ("investigate", "escalated")),
         "escalated": (escalated_node, ("investigate",)),
     }
