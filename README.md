@@ -11,5 +11,6 @@ make dev                 # same app, keeps its data, models as set in .env
 make test
 make e2e                 # browser test of the golden case
 make accuracy            # field extraction on development documents
+make eval                # reports/eval.md, free; LIVE=1 prints a cost estimate first
 make crashtest           # reports/crash-matrix.md
 ```

@@ -20,7 +20,7 @@ from app.agent.tools import CaseTools
 from app.clock import Clock
 from app.db import models as db
 from app.domain.audit import audit
-from app.domain.lifecycle import Status
+from app.domain.lifecycle import Status, give_up_reason
 from app.domain.models import AuditResult, Decision, FindingType
 from app.extraction.ingest import Ingestor
 from app.llm import ModelUnavailable, SpendLimitReached
@@ -269,6 +269,14 @@ def build_graph(deps: Deps, checkpointer):
                 case.next_action_at = None
                 store.move(session, case, Status.RESOLVED, now(), invoice=latest.number)
                 return {"goto": "end"}
+            sent = [m for m in store.outbound(session, case.id) if m.sent_at]
+            why = give_up_reason(
+                sum(m.kind == "follow_up" for m in sent),
+                (now() - min(m.sent_at for m in sent)).days,
+            )
+            if why:
+                store.move(session, case, Status.ESCALATED, now(), why=why)
+                return {"goto": "escalated"}
             store.move(session, case, Status.INVESTIGATING, now(), why="re-audit did not pass")
         return {"goto": "investigate"}
 

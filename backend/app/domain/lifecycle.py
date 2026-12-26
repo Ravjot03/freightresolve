@@ -36,6 +36,15 @@ CONTEST_WINDOW_DAYS = 180
 CONTEST_WARNING_DAYS = 30
 
 
+def give_up_reason(follow_ups_sent: int, days_since_first_send: int) -> str | None:
+    """Why an unsatisfactory carrier reply should go to a person, not get another follow-up."""
+    if days_since_first_send >= ESCALATE_AFTER_DAYS:
+        return f"no resolution in {ESCALATE_AFTER_DAYS} days"
+    if follow_ups_sent >= len(FOLLOW_UP_DAYS):
+        return f"still unresolved after {len(FOLLOW_UP_DAYS)} follow-ups"
+    return None
+
+
 class IllegalTransition(Exception):
     pass
 

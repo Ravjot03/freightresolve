@@ -1,5 +1,6 @@
 """Carrier behaviors and timers, offline, on development cases."""
 
+import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -72,6 +73,34 @@ def test_refusal_without_proof_is_followed_up_not_closed(runtime, dataset, tmp_p
     runtime.advance(3)
     assert status(runtime, case_id) == "AWAITING_APPROVAL"
     assert [k for k, _ in outbound(runtime, case_id)] == ["dispute", "follow_up"]
+
+
+def _approve_until_settled(runtime, case_id):
+    for _ in range(12):
+        if status(runtime, case_id) != "AWAITING_APPROVAL":
+            break
+        approve(runtime, case_id)
+        runtime.advance(3)
+
+
+@pytest.mark.parametrize("behavior", ["refuses_no_proof", "partial"])
+def test_replies_cannot_cause_endless_follow_ups(runtime, dataset, tmp_path, behavior):
+    """PRD 9: three follow-ups, then a person."""
+    [case_id] = load(runtime, dataset, tmp_path / "in", pick(dataset, variant="golden")).values()
+    runtime.carrier.set_behavior(case_id, behavior)
+    _approve_until_settled(runtime, case_id)
+    assert status(runtime, case_id) == "ESCALATED"
+    assert [k for k, _ in outbound(runtime, case_id)] == ["dispute", *["follow_up"] * 3]
+    assert len(runtime.carrier.inbox()) == 4
+
+
+def test_an_unsatisfactory_reply_after_60_days_escalates(runtime, dataset, tmp_path):
+    [case_id] = load(runtime, dataset, tmp_path / "in", pick(dataset, variant="golden")).values()
+    runtime.carrier.set_behavior(case_id, "refuses_no_proof")
+    approve(runtime, case_id)
+    runtime.advance(61)  # the reply and the deadline are both waiting
+    assert status(runtime, case_id) == "ESCALATED"
+    assert len(runtime.carrier.inbox()) == 1
 
 
 def test_refusal_with_conflicting_proof_escalates(runtime, dataset, tmp_path):

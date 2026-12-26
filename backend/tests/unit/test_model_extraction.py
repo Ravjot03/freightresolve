@@ -78,6 +78,28 @@ def test_unusable_answers_go_to_a_person(client, tmp_path):
     assert not run([PAGE], "pod").readable
 
 
+def test_a_failed_answer_is_asked_for_once_more(tmp_path):
+    client = StubClient(FIELDS, stop_reason="schema_enforcement_failed")
+    real = client.messages.create
+
+    def then_succeed(**request):
+        response = real(**request)
+        client.stop_reason = "end_turn"
+        return response
+
+    client.messages.create = then_succeed
+    run, _ = extractor(client, tmp_path)
+    assert run([PAGE], "pod").readable
+    assert len(client.requests) == 2
+
+
+def test_a_document_the_model_cannot_read_is_not_asked_twice(tmp_path):
+    client = StubClient(FIELDS, readable=False)
+    run, _ = extractor(client, tmp_path)
+    run([PAGE], "pod")
+    assert len(client.requests) == 1
+
+
 def test_blank_scan_costs_nothing(tmp_path):
     client = StubClient(FIELDS)
     run, meter = extractor(client, tmp_path)

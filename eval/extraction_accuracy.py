@@ -99,14 +99,13 @@ def development_documents() -> dict[str, dict]:
     }
 
 
-def evaluate(parser, label: str, details: dict) -> dict:
-    reader = cached(docling_reader, ROOT / "var" / "text-cache")
+def score(documents: dict[str, dict], read) -> dict:
+    """`read(name, doc)` returns the Extraction a system produced for that document."""
     totals = {"clean": [0, 0], "scanned": [0, 0]}
     by_field: dict[str, list[int]] = {}
     misses, unreadable = [], {"expected": 0, "flagged": 0, "wrongly_flagged": []}
-    for name, doc in sorted(development_documents().items()):
-        text = reader(DATA / "documents" / name)
-        extraction = parser(text.pages, doc["type"])
+    for name, doc in sorted(documents.items()):
+        extraction = read(name, doc)
         if doc["unreadable"]:
             unreadable["expected"] += 1
             unreadable["flagged"] += not extraction.readable
@@ -129,18 +128,29 @@ def evaluate(parser, label: str, details: dict) -> dict:
     right = sum(v[0] for v in totals.values())
     count = sum(v[1] for v in totals.values())
     return {
-        "extractor": label,
-        **details,
-        "date": date.today().isoformat(),
-        "split": "development",
-        "documents": len(development_documents()),
-        "accuracy": round(right / count, 4),
+        "documents": len(documents),
+        "accuracy": round(right / count, 4) if count else None,
         "correct": right,
         "fields": count,
         "by_kind": totals,
         "by_field": by_field,
         "unreadable": unreadable,
         "misses": misses,
+    }
+
+
+def evaluate(parser, label: str, details: dict) -> dict:
+    reader = cached(docling_reader, ROOT / "var" / "text-cache")
+    result = score(
+        development_documents(),
+        lambda name, doc: parser(reader(DATA / "documents" / name).pages, doc["type"]),
+    )
+    return {
+        "extractor": label,
+        **details,
+        "date": date.today().isoformat(),
+        "split": "development",
+        **result,
     }
 
 

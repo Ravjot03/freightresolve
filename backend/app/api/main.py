@@ -8,8 +8,6 @@ from datetime import date
 from pathlib import Path
 from typing import Annotated, Literal
 
-from alembic import command
-from alembic.config import Config
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
@@ -22,6 +20,7 @@ from app.agent.runtime import ApprovalError, Runtime
 from app.api import views
 from app.config import ROOT, Settings
 from app.db import models as db
+from app.db.migrate import upgrade
 from app.sim.carrier import BEHAVIORS
 
 MAX_UPLOAD = 10 * 1024 * 1024
@@ -51,13 +50,6 @@ class Reply(BaseModel):
     behavior: Literal[BEHAVIORS]  # type: ignore[valid-type]
 
 
-def migrate(url: str) -> None:
-    config = Config(ROOT / "alembic.ini")
-    config.set_main_option("sqlalchemy.url", url)
-    config.set_main_option("script_location", str(ROOT / "backend" / "migrations"))
-    command.upgrade(config, "head")
-
-
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
     state: dict = {"load": {"running": False, "done": 0, "total": 0, "error": None}}
@@ -65,7 +57,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        migrate(settings.database_url)
+        upgrade(settings.database_url)
         runtime = build_runtime(settings)
         runtime.recover()  # finish whatever a restart interrupted, without sending twice
         state["runtime"] = runtime
