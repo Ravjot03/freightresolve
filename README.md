@@ -1,5 +1,8 @@
 # FreightResolve
 
+**A case is not closed until the money is proven right.**
+
+Freight carriers often bill the wrong rate, a service nobody asked for, or the same shipment twice.
 An agent that handles freight billing exceptions for a broker: it audits each carrier invoice, opens
 a case for anything wrong, drafts a dispute, waits for a person to approve it, follows up, and closes
 the case only after the corrected invoice passes a fresh audit.
@@ -8,6 +11,21 @@ the case only after the corrected invoice passes a fresh audit.
 are sent: the carrier is a simulator.**
 
 ![Case page: the invoice beside the calculation, findings and draft](docs/screenshots/case.png)
+
+Built with Python, FastAPI, LangGraph, the Anthropic SDK (Claude Haiku and Sonnet), Docling OCR,
+SQLite, the Model Context Protocol, Next.js and Playwright.
+
+```mermaid
+flowchart LR
+    A[Read documents] --> B[Audit<br/>code computes money]
+    B --> C[Investigate and draft]
+    C --> D{Person approves<br/>this exact text}
+    D --> E[Send once]
+    E --> F[Read reply]
+    F --> G{Corrected bill<br/>passes audit?}
+    G -- yes --> H[Resolved]
+    G -- no --> C
+```
 
 ## Run it
 
@@ -48,6 +66,11 @@ Full run on 2026-12-25 on synthetic data, seed 42. Held-out split, 18 cases, run
 | Both amounts correct | 94.4% | 77.8% | 100% |
 | Exception precision / recall | 100% / 100% | 71.4% / 83.3% | 100% / 100% |
 | Model cost per case | $0 | $0.015 | $0.059 |
+
+**What the gap means:** rules only and the full agent differ by one case, a scanned invoice the text
+patterns could not read and Claude Haiku could. The agent's decisions come from the rules engine, so
+100% shows that extraction and the workflow held up on synthetic data, not that a model can price
+freight invoices.
 
 The full agent had no duplicate send, no unapproved send and no wrongly closed case. The send path
 also passed all 13 crash scenarios, against 7 for an unguarded baseline
