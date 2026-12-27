@@ -1,5 +1,7 @@
 # FreightResolve
 
+[![ci](https://github.com/Ravjot03/freightresolve/actions/workflows/ci.yml/badge.svg)](https://github.com/Ravjot03/freightresolve/actions/workflows/ci.yml)
+
 **A case is not closed until the money is proven right.**
 
 Freight carriers often bill the wrong rate, a service nobody asked for, or the same shipment twice.
@@ -129,7 +131,6 @@ It reads the database named in `.env`, the one `make dev` uses.
 - The carrier is a simulator that can be asked whether it received a message. Email cannot.
 - No sign-in, no accounts, one analyst, one machine. Both servers listen on localhost only.
 - A document that cannot be read is flagged, but its values cannot be corrected on screen.
-- The CI workflow has never run.
 
 ## Layout
 
