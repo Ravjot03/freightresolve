@@ -1,4 +1,4 @@
-"""Tables from PRD section 9."""
+"""Database tables."""
 
 from datetime import date, datetime
 from decimal import Decimal

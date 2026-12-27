@@ -26,7 +26,7 @@ def agreements(rng: random.Random) -> list[dict]:
     for carrier in CARRIERS:
         base = {lane: D(rng.randrange(8000, 14000, 25)) / 100 for lane in LANES}
         if carrier["id"] == 1:
-            base[("606", "303")] = D("100.00")  # PRD 5.4
+            base[("606", "303")] = D("100.00")  # the golden example
         for version, (start, end) in PERIODS.items():
             golden = carrier["id"] == 1
             older = D("0.92") if version == 1 else D("1.00")

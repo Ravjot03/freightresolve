@@ -1,4 +1,4 @@
-"""The three systems of PRD section 14, run on the same documents."""
+"""The three systems, run on the same documents."""
 
 import json
 import shutil

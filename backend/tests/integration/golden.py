@@ -1,4 +1,4 @@
-"""Loads only the golden shipment's paperwork (PRD 5.4) from the generated dataset."""
+"""Loads only the golden shipment's paperwork from the generated dataset."""
 
 import json
 import shutil

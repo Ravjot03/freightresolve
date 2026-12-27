@@ -1,4 +1,4 @@
-"""PRD section 14: three systems on the same cases.
+"""Three systems on the same cases.
 
 python -m eval.run                 free: rules only, and the agent with a scripted model
 python -m eval.run --live          prints a cost estimate and stops

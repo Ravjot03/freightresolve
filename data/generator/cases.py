@@ -9,7 +9,7 @@ from app.sim.paperwork import SERVICE_CODES
 from data.generator.world import LANES, cents
 
 D = Decimal
-# PRD 5.4 category mix for 60 cases.
+# Category mix for 60 cases.
 MIX = {"clean": 15, "legitimate": 5, "accessorial": 8, "rate": 7, "fuel": 5, "duplicate": 5,
        "reweigh": 7, "evidence": 4, "multi": 4}  # fmt: skip
 VARIANTS = {

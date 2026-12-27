@@ -1,4 +1,4 @@
-"""PRD milestone 8: an MCP client can read a case and cannot send."""
+"""An MCP client can read a case and cannot send."""
 
 import asyncio
 import json

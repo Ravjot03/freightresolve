@@ -1,4 +1,4 @@
-"""The crash matrix (PRD 17.1).
+"""The crash matrix.
 
 python -m eval.crashtest [--repeats 3] [--race-repeats 20]
 """

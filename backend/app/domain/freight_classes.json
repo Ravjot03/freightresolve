@@ -1,4 +1,4 @@
 {
-  "comment": "PRD 5.2: [minimum density in lb per cubic foot, freight class]",
+  "comment": "[minimum density in lb per cubic foot, freight class]",
   "breaks": [["50","50"],["35","55"],["30","60"],["22.5","65"],["15","70"],["12","85"],["10","92.5"],["8","100"],["6","125"],["4","175"],["2","250"],["1","300"],["0","400"]]
 }

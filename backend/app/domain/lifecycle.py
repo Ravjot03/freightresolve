@@ -1,4 +1,4 @@
-"""Case state machine (PRD section 8). Only this table changes a status."""
+"""Case state machine. Only this table changes a status."""
 
 from datetime import date, timedelta
 from enum import StrEnum

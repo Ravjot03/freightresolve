@@ -14,7 +14,7 @@ from app.domain.lifecycle import (
     transition,
 )
 
-# Copied from PRD section 8, plus decision 0001, so a change to the code table is caught.
+# Copied from the design, plus decision 0001, so a change to the code table is caught.
 ALLOWED = """
 NEW:CLEAN NEW:INVESTIGATING INVESTIGATING:AWAITING_APPROVAL INVESTIGATING:ESCALATED
 AWAITING_APPROVAL:AWAITING_CARRIER AWAITING_APPROVAL:ACCEPTED AWAITING_APPROVAL:INVESTIGATING

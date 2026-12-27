@@ -1,4 +1,4 @@
-"""PRD 17.1, guarded send: every scenario, real process deaths."""
+"""Guarded send: every scenario, real process deaths."""
 
 import pytest
 

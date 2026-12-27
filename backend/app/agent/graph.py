@@ -1,4 +1,4 @@
-"""One LangGraph graph per case (PRD 7). The thread id is the case id.
+"""One LangGraph graph per case. The thread id is the case id.
 
 A node that is re-run after a crash or an interrupt must be harmless: status moves are no-ops when
 already done, drafts and replies are keyed, and sending goes through the outbox.

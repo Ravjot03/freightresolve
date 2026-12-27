@@ -1,4 +1,4 @@
-# 0001: Where the PRD was silent or inconsistent
+# 0001: Where the spec was silent or inconsistent
 
 1. **`AWAITING_APPROVAL -> ESCALATED` added.** Section 7.1 requires `ESCALATE` when the world moved
    before a send; the case is then awaiting approval and section 8 had no such row.

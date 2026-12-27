@@ -197,7 +197,7 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('key')
     )
     # ### end Alembic commands ###
-    # Append-only history (PRD rule 8). SQLite syntax; PostgreSQL would need its own triggers.
+    # Append-only history. SQLite syntax; PostgreSQL would need its own triggers.
     if op.get_bind().dialect.name == "sqlite":
         for table in ("events", "approvals", "model_calls"):
             for verb in ("UPDATE", "DELETE"):

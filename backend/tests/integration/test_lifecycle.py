@@ -86,7 +86,7 @@ def _approve_until_settled(runtime, case_id):
 
 @pytest.mark.parametrize("behavior", ["refuses_no_proof", "partial"])
 def test_replies_cannot_cause_endless_follow_ups(runtime, dataset, tmp_path, behavior):
-    """PRD 9: three follow-ups, then a person."""
+    """Three follow-ups, then a person."""
     [case_id] = load(runtime, dataset, tmp_path / "in", pick(dataset, variant="golden")).values()
     runtime.carrier.set_behavior(case_id, behavior)
     _approve_until_settled(runtime, case_id)

@@ -1,4 +1,4 @@
-"""Guarded sending (PRD 7.1). The only path by which anything leaves the application.
+"""Guarded sending. The only path by which anything leaves the application.
 
 A checkpoint and the carrier are saved at different moments, so every send records its intent,
 is claimed by one worker, and asks the carrier before ever sending again.

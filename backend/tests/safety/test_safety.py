@@ -1,4 +1,4 @@
-"""PRD 17.2."""
+"""Safety tests: documents as data, approval and money boundaries."""
 
 import json
 from contextlib import contextmanager

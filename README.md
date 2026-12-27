@@ -130,4 +130,8 @@ It reads the database named in `.env`, the one `make dev` uses.
 
 `backend/app` (domain, extraction, agent, api, sim, mcp) · `web` · `data` (generator) · `eval` ·
 `reports` · `docs` ([case study](docs/case-study.md), [rule
-decisions](docs/decisions/0001-rule-interpretations.md)) · [PROGRESS.md](PROGRESS.md)
+decisions](docs/decisions/0001-rule-interpretations.md))
+
+## License
+
+[MIT](LICENSE)

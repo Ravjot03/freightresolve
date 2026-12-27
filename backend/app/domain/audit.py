@@ -1,4 +1,4 @@
-"""The rules engine (PRD section 5). Code computes every amount."""
+"""The rules engine. Code computes every amount."""
 
 from collections import Counter
 from decimal import Decimal
@@ -327,7 +327,7 @@ def audit(data: AuditInput) -> AuditResult:
 
 
 def _decide(findings: list[Finding], flags: list[Flag], disputed: Decimal | None) -> Decision:
-    """PRD 5.3 priority. Duplicates return earlier. Underbilling is never disputed."""
+    """Decision priority. Duplicates return earlier. Underbilling is never disputed."""
     actions = {f.action for f in findings}
     for decision in (Decision.ESCALATE, Decision.REQUEST_DOCUMENTS):
         if decision in actions:

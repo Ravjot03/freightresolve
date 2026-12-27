@@ -1,4 +1,4 @@
-"""Builders for the golden example (PRD 5.4). Tests override single fields."""
+"""Builders for the golden example. Tests override single fields."""
 
 from datetime import date
 from decimal import Decimal as D

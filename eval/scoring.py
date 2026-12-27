@@ -1,4 +1,4 @@
-"""Turns what a system did, case by case, into the PRD section 14 measures. Pure functions."""
+"""Turns what a system did, case by case, into evaluation measures. Pure functions."""
 
 from collections import Counter
 from decimal import Decimal
