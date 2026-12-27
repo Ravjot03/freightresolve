@@ -161,7 +161,7 @@ def write(report: dict, stem: str) -> None:
         f"# Field extraction: {report['extractor']}",
         "",
         f"Date {report['date']}, seed {report['seed']}, {report['split']} split, "
-        f"{report['documents']} documents, text from Docling with RapidOCR. Synthetic data.",
+        f"{report['documents']} documents, text from Docling with RapidOCR. Generated benchmark.",
         "",
         f"**Accuracy: {report['accuracy']:.1%}** ({report['correct']} of {report['fields']} "
         "fields; each table counts as one field)",

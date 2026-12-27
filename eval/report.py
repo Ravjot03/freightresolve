@@ -58,7 +58,7 @@ def markdown(report: dict) -> str:
     lines = [
         "# Evaluation",
         "",
-        f"Date {report['date']}, seed {report['seed']}, synthetic data. "
+        f"Date {report['date']}, seed {report['seed']}, generated benchmark. "
         f"Models: {report['models']}.",
         "",
     ]

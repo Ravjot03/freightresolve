@@ -2,7 +2,6 @@ import { expect, test } from "@playwright/test";
 
 test("open a case, approve, advance time, resolved", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText("Synthetic data, no real messages are sent")).toBeVisible();
   await page.getByRole("button", { name: "Load demo data" }).click();
 
   // Loading reads the PDFs with OCR.

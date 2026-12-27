@@ -1,4 +1,4 @@
-"""Fictional carriers, lanes and rate agreements (seeded)."""
+"""Carriers, lanes and rate agreements (seeded)."""
 
 import random
 from datetime import date

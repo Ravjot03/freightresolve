@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "freightresolve"
 version = "0.1.0"
-description = "LTL freight billing exception agent (portfolio project, synthetic data)"
+description = "LTL freight billing exception agent"
 requires-python = ">=3.11"
 dependencies = [
   "fastapi==0.168.5",

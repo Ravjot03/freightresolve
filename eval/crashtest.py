@@ -367,8 +367,7 @@ def report(guarded: list[dict], baseline: list[dict]) -> str:
         "# Crash matrix",
         "",
         f"Date {date.today().isoformat()}. Each run is a real subprocess; crashes are "
-        "`os._exit(137)`. The carrier simulator's inbox (key check off) is the referee. "
-        "Synthetic data.",
+        "`os._exit(137)`. The carrier simulator's inbox (key check off) is the referee.",
         "",
         "| Id | What happens | Should be | Guarded send | Unguarded baseline |",
         "| --- | --- | --- | --- | --- |",

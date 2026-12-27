@@ -1,6 +1,6 @@
 # Crash matrix
 
-Date 2026-12-25. Each run is a real subprocess; crashes are `os._exit(137)`. The carrier simulator's inbox (key check off) is the referee. Synthetic data.
+Date 2026-12-25. Each run is a real subprocess; crashes are `os._exit(137)`. The carrier simulator's inbox (key check off) is the referee.
 
 | Id | What happens | Should be | Guarded send | Unguarded baseline |
 | --- | --- | --- | --- | --- |

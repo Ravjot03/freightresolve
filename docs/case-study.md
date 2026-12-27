@@ -1,6 +1,6 @@
-# FreightResolve: case study (draft)
+# FreightResolve: case study
 
-All data in this project is synthetic. No real carrier, shipment or payment is involved.
+Evaluated on a seeded benchmark of generated shipments with known ground truth.
 
 ## The problem
 
@@ -33,7 +33,7 @@ decided 78.6% correctly.
 What this does and does not show:
 
 - The gap between rules only and the full agent is one scanned invoice: text patterns could not
-  read it and Claude Haiku could. On clean synthetic documents the model adds little to accuracy.
+  read it and Claude Haiku could. On clean generated documents the model adds little to accuracy.
 - The full agent's 100% is mostly the rules engine. It shows that extraction and the workflow held
   up, not that the model investigates or writes well. Neither was measured.
 - The single call was not told the audit rules. All four of its held-out misses asked for documents

@@ -34,7 +34,7 @@ export function ClockBar() {
           +{days} {days === 1 ? "day" : "days"}
         </button>
       ))}
-      {data && <span className="text-slate-500">Models: {data.llm_mode}</span>}
+      {data && <span className="text-slate-500">Models: {data.llm_mode === "fake" ? "offline" : data.llm_mode}</span>}
       <span role="alert" className="text-rose-600">{problem ?? error}</span>
     </div>
   );

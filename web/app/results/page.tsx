@@ -92,7 +92,7 @@ function EvaluationTables({ evaluation }: { evaluation: Evaluation }) {
     <>
       <h2 className="text-lg font-semibold">Evaluation</h2>
       <p className="text-sm text-slate-500">
-        {evaluation.date}, seed {evaluation.seed}, synthetic data. Models: {evaluation.models}.
+        {evaluation.date}, seed {evaluation.seed}, generated benchmark. Models: {evaluation.models}.
       </p>
       {!evaluation.live && (
         <p className="card border-amber-400 text-sm">

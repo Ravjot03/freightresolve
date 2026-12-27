@@ -32,7 +32,7 @@ serve:
 dev: migrate
 	@$(MAKE) --no-print-directory serve API_FLAGS="--reload --reload-dir backend"
 
-# A fresh database, the synthetic data set, and no model calls (so no cost).
+# A fresh database, the benchmark data set, and no model calls (so no cost).
 DEMO_ENV = LLM_MODE=fake DATABASE_URL=sqlite:///var/demo/app.db WORK_DIR=var/demo/work
 
 demo: data

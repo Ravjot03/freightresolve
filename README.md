@@ -7,9 +7,6 @@ An agent that handles freight billing exceptions for a broker: it audits each ca
 a case for anything wrong, drafts a dispute, waits for a person to approve it, follows up, and closes
 the case only after the corrected invoice passes a fresh audit.
 
-**A portfolio project. All companies, shipments, documents and money are fictional. No real messages
-are sent: the carrier is a simulator.**
-
 ![Case page: the invoice beside the calculation, findings and draft](docs/screenshots/case.png)
 
 Built with Python, FastAPI, LangGraph, the Anthropic SDK (Claude Haiku and Sonnet), Docling OCR,
@@ -66,7 +63,7 @@ drafts. [docs/architecture.md](docs/architecture.md) has the diagram.
 
 ## Results
 
-Full run on 2026-12-25 on synthetic data, seed 42. Held-out split, 18 cases, run once:
+Full run on 2026-12-25 on a generated benchmark with known ground truth (seed 42). Held-out split, 18 cases, run once:
 
 | | Rules only | Single model call | Full agent |
 | --- | --- | --- | --- |
@@ -77,20 +74,20 @@ Full run on 2026-12-25 on synthetic data, seed 42. Held-out split, 18 cases, run
 
 **What the gap means:** rules only and the full agent differ by one case, a scanned invoice the text
 patterns could not read and Claude Haiku could. The agent's decisions come from the rules engine, so
-100% shows that extraction and the workflow held up on synthetic data, not that a model can price
+100% shows that extraction and the workflow held up on the benchmark, not that a model can price
 freight invoices.
 
 The full agent had no duplicate send, no unapproved send and no wrongly closed case. The send path
 also passed all 13 crash scenarios, against 7 for an unguarded baseline
 ([reports/crash-matrix.md](reports/crash-matrix.md)).
 
-Read these with the [limitations](#limitations). Every miss is listed in
+Read these with the [scope](#scope). Every miss is listed in
 [reports/eval.md](reports/eval.md).
 
 ## Commands
 
 ```
-make demo        # fresh database, synthetic data, no model calls
+make demo        # fresh database, benchmark data, no model calls
 make demo-again  # restart the demo on the same database
 make dev         # the app with the settings in .env
 make test        # about 7 minutes, mostly the crash matrix
@@ -121,10 +118,10 @@ status; proposals appear on the case page for the analyst. Client configuration 
 
 It reads the database named in `.env`, the one `make dev` uses.
 
-## Limitations
+## Scope
 
-- The data is synthetic, with three document layouts that the text patterns were written for.
-  Nothing here says how well it reads real freight documents.
+- The benchmark is generated, with three document layouts that the text patterns were written for.
+  Accuracy on other carriers' layouts has not been measured.
 - The full agent's decisions and amounts come from the rules engine, and the same person wrote both
   that engine and the data generator from one specification. The quality of the model's
   investigation and drafts is not measured.

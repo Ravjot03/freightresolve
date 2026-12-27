@@ -1,6 +1,6 @@
 # Field extraction: text patterns
 
-Date 2026-12-25, seed 42, development split, 137 documents, text from Docling with RapidOCR. Synthetic data.
+Date 2026-12-25, seed 42, development split, 137 documents, text from Docling with RapidOCR. Generated benchmark.
 
 **Accuracy: 100.0%** (925 of 925 fields; each table counts as one field)
 

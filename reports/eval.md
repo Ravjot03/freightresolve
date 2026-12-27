@@ -1,6 +1,6 @@
 # Evaluation
 
-Date 2026-12-25, seed 42, synthetic data. Models: extraction claude-haiku-5-5, agent and single call claude-sonnet-5-6.
+Date 2026-12-25, seed 42, generated benchmark. Models: extraction claude-haiku-5-5, agent and single call claude-sonnet-5-6.
 
 ## Development split (42 cases)
 

@@ -1,6 +1,6 @@
 # Demo script (about ten minutes)
 
-Synthetic data, no model calls, no cost.
+Benchmark data, no model calls, no cost.
 
 ```
 make setup && make demo
