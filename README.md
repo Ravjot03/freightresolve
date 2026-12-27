@@ -40,6 +40,14 @@ with OCR (it downloads the OCR models once) and takes a few minutes. The demo ma
 so it needs no API key and costs nothing. [docs/demo-script.md](docs/demo-script.md) is a
 ten-minute walkthrough.
 
+On Linux without a GPU, install CPU-only PyTorch before `make setup`, or several gigabytes of CUDA
+libraries come with it:
+
+```
+python3 -m venv .venv
+.venv/bin/pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+```
+
 To use Claude models, put `ANTHROPIC_API_KEY` and `LLM_MODE=live` in `.env` and run `make dev`.
 Spending stops at `MAX_SPEND_USD` (default 10).
 

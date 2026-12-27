@@ -6,13 +6,18 @@ jobs:
     env:
       LLM_MODE: fake
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
+      # On Linux the default PyTorch wheels include CUDA and fill the runner's disk.
+      - name: Install CPU-only PyTorch
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
       - run: make setup
       - run: make lint
       - run: make test
